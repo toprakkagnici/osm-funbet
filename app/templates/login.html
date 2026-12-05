@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card narrow">
+  <h1>Giriş</h1>
+  <form method="post" action="/giris" class="stack">
+    <label>Kullanıcı adı<input name="username" autocomplete="username" autocapitalize="none" required></label>
+    <label>Şifre<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary">Giriş yap</button>
+  </form>
+  <p class="muted small">Hesabın yoksa lig yöneticisinden iste. Gerçek para yoktur, sadece eğlence jetonu.</p>
+</div>
+{% endblock %}

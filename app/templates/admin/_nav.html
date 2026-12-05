@@ -1,0 +1,8 @@
+<div class="subtabs">
+  <a href="/admin" class="{{ 'on' if request.url.path == '/admin' }}">Özet</a>
+  <a href="/admin/sonuclar" class="{{ 'on' if 'sonuclar' in request.url.path }}">Sonuçlar</a>
+  <a href="/admin/takimlar" class="{{ 'on' if 'takimlar' in request.url.path }}">Takımlar</a>
+  <a href="/admin/fikstur" class="{{ 'on' if 'fikstur' in request.url.path }}">Fikstür</a>
+  <a href="/admin/kullanicilar" class="{{ 'on' if 'kullanicilar' in request.url.path }}">Kullanıcılar</a>
+  <a href="/admin/ayarlar" class="{{ 'on' if 'ayarlar' in request.url.path }}">Ayarlar</a>
+</div>

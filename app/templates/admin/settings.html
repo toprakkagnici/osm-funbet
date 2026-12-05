@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<h1>Ayarlar</h1>
+
+{% if bt.n %}
+<div class="card">
+  <b>Model başarımı</b> (son hesaplamayla, {{ bt.n }} maç):
+  favori isabeti %{{ (bt.hit_rate*100)|round(1) }} · Brier {{ '%.4f'|format(bt.brier) }} · log-loss {{ '%.4f'|format(bt.logloss) }}
+  <div class="muted small">Brier ve log-loss ne kadar düşükse tahmin o kadar iyi. Rastgele tahmin: Brier ≈ 0.667, log-loss ≈ 1.099. Parametre değiştirip bu değerleri kıyaslayabilirsin.</div>
+</div>
+{% endif %}
+
+<form method="post" action="/admin/ayarlar" class="card stack">
+  <h2>Oran motoru</h2>
+  {% for key in engine_keys %}
+  <label>{{ defaults[key][1] }} <span class="muted small">(varsayılan {{ defaults[key][0] }})</span>
+    <input name="{{ key }}" value="{{ values[key] }}" inputmode="decimal">
+    <span class="muted small">{{ defaults[key][2] }}</span></label>
+  {% endfor %}
+  <h2>Bahis kuralları</h2>
+  {% for key, d in defaults.items() if key not in engine_keys %}
+  <label>{{ d[1] }} <span class="muted small">(varsayılan {{ d[0] }})</span>
+    <input name="{{ key }}" value="{{ values[key] }}" inputmode="decimal">
+    {% if d[2] %}<span class="muted small">{{ d[2] }}</span>{% endif %}</label>
+  {% endfor %}
+  <button class="btn primary">Kaydet</button>
+</form>
+<form method="post" action="/admin/ayarlar/sifirla" class="card" onsubmit="return confirm('Tüm ayarlar varsayılana dönsün mü?')">
+  <button class="btn danger">Varsayılanlara dön</button>
+</form>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Puan durumu</h1>
+<div class="card scroll">
+<table class="tbl">
+  <thead><tr><th>#</th><th>Takım</th><th class="num">O</th><th class="num">G</th><th class="num">B</th><th class="num">M</th><th class="num">AV</th><th class="num">P</th><th>Form</th></tr></thead>
+  <tbody>
+  {% for r in table %}
+  <tr><td>{{ loop.index }}</td><td>{{ r.team.name }}</td><td class="num">{{ r.o }}</td><td class="num">{{ r.g }}</td><td class="num">{{ r.b }}</td><td class="num">{{ r.m }}</td>
+    <td class="num">{{ '%+d'|format(r.av) }}</td><td class="num"><b>{{ r.p }}</b></td>
+    <td class="form">{% for f in r.form %}<i class="f{{ f }}">{{ f }}</i>{% endfor %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Güç sıralaması</h2>
+<div class="card scroll">
+<table class="tbl">
+  <thead><tr><th>#</th><th>Takım</th><th class="num">Kadro</th><th class="num">Kadro p.</th><th class="num">Form p.</th><th class="num">Güç</th></tr></thead>
+  <tbody>
+  {% for r in power %}
+  <tr><td>{{ loop.index }}</td><td>{{ teams[r.team_id].name }}</td>
+    <td class="num small">{{ '%.1f'|format(teams[r.team_id].squad_value) }}M</td>
+    <td class="num">{{ r.value_rating|round|int }}</td>
+    <td class="num {{ 'pos' if r.form > 0 else ('neg' if r.form < 0 else '') }}">{{ '%+d'|format(r.form|round|int) }}</td>
+    <td class="num"><b>{{ r.total|round|int }}</b></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted small">Lig gol ortalaması (model): takım başı {{ '%.2f'|format(mu) }}, maç başı {{ '%.2f'|format(mu*2) }}.
+{% if bt.n %} Modelin geçmiş {{ bt.n }} maçtaki isabeti: %{{ (bt.hit_rate*100)|round|int }} (favori kazandı), Brier {{ '%.3f'|format(bt.brier) }}.{% endif %}
+<a href="/nasil">Nasıl hesaplanıyor?</a></p>
+{% endblock %}

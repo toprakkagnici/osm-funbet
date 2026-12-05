@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card prose">
+<h1>Oranlar nasıl hesaplanıyor?</h1>
+<p>Her takımın bir <b>güç puanı</b> var. Güç iki parçadan oluşur:</p>
+<ol>
+  <li><b>Kadro puanı</b>: Kadro değeri lig ortalamasıyla kıyaslanır. Ortalama takım 1500 puandır; kadrosu 2 kat değerli takım yaklaşık {{ (s.value_scale|float * 0.693)|round|int }} puan daha güçlüdür (logaritmik ölçek).</li>
+  <li><b>Form puanı</b> (Elo): Sezona 0 ile başlar. Her maçtan sonra beklenenden iyi sonuç alan takım puan kazanır, kötü sonuç alan kaybeder. Sürpriz ne kadar büyükse ve gol farkı ne kadar fazlaysa değişim o kadar büyüktür (K = {{ s.elo_k }}).</li>
+</ol>
+<p>Maç günü iki takımın güç farkından (ev sahibine +{{ s.home_adv }} puan) her takımın <b>beklenen gol</b> sayısı çıkarılır. Ligin gol ortalaması oynanan maçlardan otomatik öğrenilir.</p>
+<p>Beklenen gollerle <b>Poisson dağılımı</b> kullanılarak 0-0'dan 10-10'a kadar her skorun olasılığı hesaplanır. Bütün marketler (MS 1/X/2, Alt/Üst, KG Var/Yok) bu tek skor tablosundan çıkar, bu yüzden birbirleriyle tutarlıdır.</p>
+<p><b>Oran</b> = 1 / (olasılık × (1 + %{{ (s.margin|float * 100)|round(1) }} kasa marjı)).</p>
+<p>Sonuç girildiği anda güçler baştan hesaplanır, bekleyen maçların oranları kendiliğinden güncellenir ve kuponlar sonuçlanır. Oynadığın kuponun oranı ise sabittir.</p>
+<h2>Kurallar</h2>
+<ul>
+  <li>Başlangıçta {{ s.start_balance }} jeton{% if s.weekly_allowance|float > 0 %}, her pazartesi +{{ s.weekly_allowance }} harçlık{% endif %}.</li>
+  <li>Kupon tutarı {{ s.min_stake }}–{{ s.max_stake }} jeton, en fazla {{ s.max_selections }} maç. Bir maçtan tek seçim.</li>
+  <li>Bahisler maç saatinden {{ s.lock_minutes }} dk önce kapanır.</li>
+  <li>İptal edilen maç kupondan düşer (oran 1.00 sayılır).</li>
+  <li>Gerçek para yoktur.</li>
+</ul>
+</div>
+{% endblock %}

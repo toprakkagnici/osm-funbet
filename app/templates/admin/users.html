@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<h1>Kullanıcılar</h1>
+
+<form method="post" action="/admin/kullanicilar/ekle" class="card stack">
+  <h2>Yeni kullanıcı</h2>
+  <div class="row">
+    <label>Kullanıcı adı <input name="username" autocapitalize="none" required></label>
+    <label>Görünen ad <input name="display_name"></label>
+    <label>Şifre <input name="password" minlength="6" required></label>
+  </div>
+  <label class="check"><input type="checkbox" name="is_admin"> Admin</label>
+  <button class="btn primary">Ekle</button>
+</form>
+
+{% for u in users %}
+<details class="card">
+  <summary><b>{{ u.name }}</b> <span class="muted">@{{ u.username }}{% if u.is_admin %} · admin{% endif %}</span> <span class="right-f">{{ bals.get(u.id, 0)|money }} jeton</span></summary>
+  <form method="post" action="/admin/kullanicilar/{{ u.id }}/sifre" class="row">
+    <input name="password" placeholder="Yeni şifre" minlength="6" required>
+    <button class="btn small">Şifreyi sıfırla</button>
+  </form>
+  <form method="post" action="/admin/kullanicilar/{{ u.id }}/jeton" class="row">
+    <input name="amount" type="number" placeholder="±jeton" required class="w6">
+    <input name="note" placeholder="Not">
+    <button class="btn small">Jeton ekle/çıkar</button>
+  </form>
+</details>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<h1>Takımlar <span class="muted">({{ teams|length }})</span></h1>
+
+{% if teams %}
+<form method="post" action="/admin/takimlar/kaydet" class="card scroll">
+<table class="tbl edit">
+  <thead><tr><th>Takım</th><th>Menajer</th><th>Kadro (M)</th><th class="num">Kadro p.</th><th></th></tr></thead>
+  <tbody>
+  {% for t in teams %}
+  <tr>
+    <td><input name="name_{{ t.id }}" value="{{ t.name }}"></td>
+    <td><input name="manager_{{ t.id }}" value="{{ t.manager }}"></td>
+    <td><input name="value_{{ t.id }}" value="{{ '%g'|format(t.squad_value) }}" inputmode="decimal" class="w6"></td>
+    <td class="num">{{ vr[t.id]|round|int }}</td>
+    <td><button class="btn small danger" formaction="/admin/takimlar/{{ t.id }}/sil" onclick="return confirm('{{ t.name }} silinsin mi?')">Sil</button></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<button class="btn primary">Kaydet</button>
+</form>
+{% endif %}
+
+<form method="post" action="/admin/takimlar/toplu" class="card stack">
+  <h2>Toplu ekle / güncelle</h2>
+  <p class="muted small">Her satıra bir takım: <code>Takım;Menajer;Kadro değeri</code>. Değer milyon cinsinden (245.5, 245,5, 245M, 1.2B hepsi olur). Var olan takım adı yazılırsa güncellenir. Excel'den 3 sütunu kopyalayıp yapıştırabilirsin.</p>
+  <textarea name="text" rows="10" placeholder="Galatasaray;Ahmet;512.4
+Fenerbahçe;Mehmet;498
+Beşiktaş;Ayşe;377.5"></textarea>
+  <button class="btn primary">İşle</button>
+</form>
+{% endblock %}

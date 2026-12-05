@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="subtabs"><a class="on" href="/siralama">Sıralama</a><a href="/kuponlar">Tüm kuponlar</a></div>
+<div class="card">
+<table class="tbl">
+  <thead><tr><th>#</th><th>Oyuncu</th><th class="num">Varlık</th><th class="num">K/O</th><th class="num">ROI</th></tr></thead>
+  <tbody>
+  {% for r in stats %}
+  <tr class="{{ 'me' if r.user.id == user.id }}">
+    <td>{{ loop.index }}</td>
+    <td>{{ r.user.name }}{% if r.best %}<div class="small muted">En iyi: {{ r.best|money }}</div>{% endif %}</td>
+    <td class="num"><b>{{ (r.balance + r.open_stake)|money }}</b>{% if r.open_stake %}<div class="small muted">{{ r.open_stake|money }} açıkta</div>{% endif %}</td>
+    <td class="num">{{ r.won }}/{{ r.settled }}</td>
+    <td class="num {{ 'pos' if r.roi > 0 else ('neg' if r.roi < 0 else '') }}">{{ '%+.0f'|format(r.roi * 100) }}%</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted small">Varlık = bakiye + açık kuponlara yatırılan jeton. K/O = kazanan / sonuçlanan kupon.</p>
+{% endblock %}

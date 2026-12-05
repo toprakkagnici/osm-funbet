@@ -1,0 +1,142 @@
+import json
+import os
+import re
+import tempfile
+from datetime import datetime, timedelta
+
+_tmp = tempfile.mkdtemp()
+os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
+os.environ["ADMIN_PASSWORD"] = "adminpass"
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app import betting  # noqa: E402
+from app.config import now_local  # noqa: E402
+from app.main import app  # noqa: E402
+from app.models import Coupon, Match, SessionLocal  # noqa: E402
+
+
+def login(c, u, p):
+    r = c.post("/giris", data={"username": u, "password": p}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/"
+
+
+@pytest.fixture(scope="module")
+def admin():
+    with TestClient(app) as c:
+        login(c, "admin", "adminpass")
+        yield c
+
+
+def test_full_flow(admin):
+    teams = "\n".join(f"Takım {i};Menajer {i};{100 + i * 20}" for i in range(18))
+    r = admin.post("/admin/takimlar/toplu", data={"text": teams})
+    assert r.status_code == 200 and "18 takım eklendi" in r.text
+
+    start = (now_local() + timedelta(days=1)).date().isoformat()
+    r = admin.post("/admin/fikstur/olustur", data={"start": start, "kick_time": "20:00", "days_between": "1", "double": "on"})
+    assert "34 haftalık fikstür" in r.text
+
+    r = admin.post("/admin/kullanicilar/ekle", data={"username": "Ali", "password": "alipass", "display_name": "Ali"})
+    assert "ali eklendi" in r.text
+
+    with TestClient(app) as ali:
+        login(ali, "ali", "alipass")
+        page = ali.get("/maclar")
+        assert page.status_code == 200
+        assert "1. Hafta" in page.text
+        btns = re.findall(r'data-mid="(\d+)" data-market="(\w+)" data-pick="(\w)"\s+data-odds="([\d.]+)"', page.text)
+        assert len(btns) == 9 * 11
+        # 1X2 seçimi ilk maç, KG var ikinci maç
+        s1 = next(b for b in btns if b[1] == "1X2" and b[2] == "1")
+        s2 = next(b for b in btns if b[1] == "BTTS" and b[2] == "Y" and b[0] != s1[0])
+        slip = [
+            {"match_id": int(s1[0]), "market": s1[1], "pick": s1[2], "odds": float(s1[3])},
+            {"match_id": int(s2[0]), "market": s2[1], "pick": s2[2], "odds": float(s2[3])},
+        ]
+        r = ali.post("/kupon", data={"stake": 100, "slip": json.dumps(slip)})
+        assert "alındı" in r.text, r.text[:2000]
+
+        # Yanlış oran -> reddedilir
+        bad = [dict(slip[0], odds=99.0)]
+        r = ali.post("/kupon", data={"stake": 50, "slip": json.dumps(bad)})
+        assert "Oranlar güncellendi" in r.text
+
+    with SessionLocal() as db:
+        ali_id = db.query(Coupon).first().user_id
+        assert betting.balance(db, ali_id) == 900
+        m1, m2 = db.get(Match, int(s1[0])), db.get(Match, int(s2[0]))
+        gun = m1.matchday
+
+    # Sonuç gir: ev kazanır, KG var -> kupon kazanır
+    form = {"gun": gun, f"hg_{m1.id}": "2", f"ag_{m1.id}": "0", f"hg_{m2.id}": "1", f"ag_{m2.id}": "1"}
+    r = admin.post("/admin/sonuclar", data=form)
+    assert "2 maç güncellendi, 1 kupon" in r.text
+    with SessionLocal() as db:
+        c = db.query(Coupon).first()
+        assert c.status == "won"
+        expected = int(100 * slip[0]["odds"] * slip[1]["odds"])
+        assert abs(c.payout - expected) <= 1
+        assert betting.balance(db, ali_id) == 900 + c.payout
+
+    # Skoru düzelt: ev kaybetti -> kupon kaybeder, ödeme geri alınır
+    form[f"hg_{m1.id}"] = "0"
+    form[f"ag_{m1.id}"] = "1"
+    admin.post("/admin/sonuclar", data=form)
+    with SessionLocal() as db:
+        c = db.query(Coupon).first()
+        assert c.status == "lost" and c.payout == 0
+        assert betting.balance(db, ali_id) == 900
+
+    # Lig ve sıralama sayfaları
+    assert admin.get("/lig").status_code == 200
+    assert admin.get("/siralama").status_code == 200
+    assert admin.get("/kuponlar").status_code == 200
+    assert admin.get("/admin/ayarlar").status_code == 200
+    assert admin.get("/admin/fikstur").status_code == 200
+    assert admin.get("/nasil").status_code == 200
+
+
+def test_locked_match_rejected(admin):
+    with SessionLocal() as db:
+        m = db.query(Match).filter(Match.status == "scheduled").first()
+        m.kickoff = now_local() - timedelta(minutes=1)
+        db.commit()
+        mid = m.id
+    r = admin.post("/kupon", data={"stake": 50, "slip": json.dumps([{"match_id": mid, "market": "1X2", "pick": "1", "odds": 2.0}])})
+    assert "bahise kapandı" in r.text
+
+
+def test_cancelled_match_refunds():
+    with SessionLocal() as db:
+        u = betting.create_user(db, "veli", "x")
+        db.commit()
+        m = db.query(Match).filter(Match.status == "scheduled", Match.kickoff > now_local()).first()
+        state = betting.load_state(db)
+        o = state.odds(m)["1X2"]["X"]
+        c = betting.place_coupon(db, u, [betting.SlipItem(m.id, "1X2", "X", o)], 100)
+        m.status = "cancelled"
+        db.commit()
+        betting.settle_matches(db, [m.id])
+        db.refresh(c)
+        assert c.status == "void"
+        assert betting.balance(db, u.id) == 1000
+
+
+def test_allowance_once_per_week():
+    with SessionLocal() as db:
+        u = betting.create_user(db, "ayse", "x")
+        u.created_at = datetime(2026, 1, 1)
+        db.commit()
+        now = datetime(2026, 12, 8, 12, 0)
+        assert betting.ensure_allowance(db, u, now)
+        assert not betting.ensure_allowance(db, u, now + timedelta(days=2))
+        assert betting.ensure_allowance(db, u, now + timedelta(days=7))
+        assert betting.balance(db, u.id) == 1200
+
+
+def test_requires_login():
+    with TestClient(app) as c:
+        r = c.get("/maclar", follow_redirects=False)
+        assert r.status_code == 303 and r.headers["location"] == "/giris"

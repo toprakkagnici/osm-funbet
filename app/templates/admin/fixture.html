@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<h1>Fikstür</h1>
+
+{% if not by_day %}
+<form method="post" action="/admin/fikstur/ice-aktar" class="card stack">
+  <h2>1) OSM fikstürünü yapıştır</h2>
+  <p class="muted small">Her satıra bir maç. Kabul edilen biçimler:<br>
+    <code>2026-12-06 20:00;Ev;Deplasman</code><br>
+    <code>06.12.2026;Ev - Deplasman</code> (saat yazılmazsa aşağıdaki saat kullanılır)<br>
+    <code>1;06.12.2026 20:00;Ev;Deplasman</code> (başta hafta numarası)<br>
+    Takım adları Takımlar sayfasındakiyle aynı olmalı (büyük/küçük harf önemsiz).</p>
+  <label>Varsayılan maç saati <input type="time" name="kick_time" value="20:00"></label>
+  <textarea name="text" rows="12" required></textarea>
+  <button class="btn primary">İçe aktar</button>
+</form>
+
+<form method="post" action="/admin/fikstur/olustur" class="card stack">
+  <h2>2) ya da otomatik oluştur</h2>
+  <p class="muted small">{{ n_teams }} takım için çift devreli lig ({{ (n_teams - 1) * 2 if n_teams % 2 == 0 else n_teams * 2 }} hafta), her gün bir hafta.</p>
+  <label>İlk maç günü <input type="date" name="start" value="{{ today }}" required></label>
+  <label>Maç saati <input type="time" name="kick_time" value="20:00" required></label>
+  <label>Haftalar arası gün <input type="number" name="days_between" value="1" min="1"></label>
+  <label class="check"><input type="checkbox" name="double" checked> Çift devre</label>
+  <label class="check"><input type="checkbox" name="shuffle"> Takım sırasını karıştır</label>
+  <button class="btn primary">Oluştur</button>
+</form>
+{% else %}
+
+<form method="post" action="/admin/fikstur/saat" class="card stack">
+  <h2>Hafta tarihini değiştir</h2>
+  <div class="row">
+    <label>Hafta <input type="number" name="matchday" min="1" max="{{ by_day|length }}" required class="w4"></label>
+    <label>Yeni tarih/saat <input type="datetime-local" name="kickoff" required></label>
+  </div>
+  <button class="btn">Uygula</button>
+</form>
+
+{% for day, ms in by_day.items() %}
+<details class="card" {{ 'open' if loop.first }}>
+  <summary><b>{{ day }}. Hafta</b> · {{ ms[0].kickoff|dt }} <span class="muted small">({{ ms|selectattr('status','equalto','finished')|list|length }}/{{ ms|length }} bitti)</span></summary>
+  <table class="tbl">
+    {% for m in ms %}
+    <tr><td>{{ m.home.name }}</td>
+      <td class="center">{% if m.status == 'finished' %}<b>{{ m.home_goals }}-{{ m.away_goals }}</b>{% elif m.status == 'cancelled' %}iptal{% else %}<span class="muted">{{ m.kickoff.strftime('%H:%M') }}</span>{% endif %}</td>
+      <td class="right">{{ m.away.name }}</td></tr>
+    {% endfor %}
+  </table>
+</details>
+{% endfor %}
+
+{% if not has_bets %}
+<form method="post" action="/admin/fikstur/sil" class="card stack">
+  <h2>Fikstürü sil</h2>
+  <p class="muted small">Henüz kupon oynanmadığı için fikstürü silip yeniden yükleyebilirsin.</p>
+  <label>Onay için <b>SIL</b> yaz <input name="confirm"></label>
+  <button class="btn danger">Tüm fikstürü sil</button>
+</form>
+{% endif %}
+{% endif %}
+{% endblock %}

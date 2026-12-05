@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "admin/_nav.html" %}
+{% if not gun %}
+<div class="card">Fikstür yok. <a href="/admin/fikstur">Fikstür ekle →</a></div>
+{% else %}
+<div class="daynav">
+  {% if prev_day %}<a class="btn" href="/admin/sonuclar?gun={{ prev_day }}">‹</a>{% else %}<span class="btn ghost">‹</span>{% endif %}
+  <div><b>{{ gun }}. Hafta sonuçları</b>{% if matches %}<div class="muted small">{{ matches[0].kickoff|dt }}</div>{% endif %}</div>
+  {% if next_day %}<a class="btn" href="/admin/sonuclar?gun={{ next_day }}">›</a>{% else %}<span class="btn ghost">›</span>{% endif %}
+</div>
+
+<form method="post" action="/admin/sonuclar" class="card">
+  <input type="hidden" name="gun" value="{{ gun }}">
+  <table class="tbl results">
+    {% for m in matches %}
+    <tr>
+      <td class="right">{{ m.home.name }}</td>
+      <td class="scorein">
+        <input name="hg_{{ m.id }}" value="{{ m.home_goals if m.home_goals is not none }}" inputmode="numeric" pattern="[0-9]*">
+        <input name="ag_{{ m.id }}" value="{{ m.away_goals if m.away_goals is not none }}" inputmode="numeric" pattern="[0-9]*">
+      </td>
+      <td>{{ m.away.name }}</td>
+      <td><label class="check small" title="İptal / ertelendi"><input type="checkbox" name="cancel_{{ m.id }}" value="1" {{ 'checked' if m.status == 'cancelled' }}>İptal</label></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="muted small">Skoru boş bırakmak maçı "oynanmadı" yapar. Yanlış girilen skoru düzeltirsen kuponlar ve güçler baştan hesaplanır.</p>
+  <button class="btn primary">Kaydet ve kuponları sonuçlandır</button>
+</form>
+{% endif %}
+{% endblock %}

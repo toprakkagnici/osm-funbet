@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% set st_label = {'open': 'Açık', 'won': 'Kazandı', 'lost': 'Kaybetti', 'void': 'İade'} %}
+{% block content %}
+{% if not mine %}
+<div class="subtabs"><a href="/siralama">Sıralama</a><a class="on" href="/kuponlar">Tüm kuponlar</a></div>
+<p class="muted small">Açık kuponlar, ilk maçları başlayınca görünür olur.</p>
+{% else %}
+<h1>{{ title }}</h1>
+{% endif %}
+
+{% for c in coupons %}
+<div class="card coupon {{ c.status }}">
+  <div class="chead">
+    <span>{% if not mine %}<b>{{ c.user.name }}</b> · {% endif %}#{{ c.id }} <span class="muted small">{{ c.created_at|dt }}</span></span>
+    <span class="tag {{ c.status }}">{{ st_label[c.status] }}</span>
+  </div>
+  <ul class="sels">
+    {% for s in c.selections %}
+    <li class="{{ s.status }}">
+      <div><div class="small muted">{{ s.match.home.name }} - {{ s.match.away.name }}
+        {% if s.match.status == 'finished' %}<b>({{ s.match.home_goals }}-{{ s.match.away_goals }})</b>{% endif %}</div>
+        <b>{{ pick_label(s.market, s.pick) }}</b></div>
+      <span>{{ '%.2f'|format(s.odds) }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="cfoot">
+    <span>Tutar <b>{{ c.stake|money }}</b></span>
+    <span>Oran <b>{{ '%.2f'|format(c.total_odds) }}</b></span>
+    {% if c.status == 'open' %}<span>Olası <b>{{ (c.stake * c.total_odds)|money }}</b></span>
+    {% else %}<span>Ödeme <b>{{ c.payout|money }}</b></span>{% endif %}
+  </div>
+</div>
+{% else %}
+<div class="card muted">Henüz kupon yok.</div>
+{% endfor %}
+
+{% if mine and txns %}
+<h2>Son jeton hareketleri</h2>
+<div class="card">
+<table class="tbl">
+  {% for t in txns %}
+  <tr><td class="small muted">{{ t.created_at|dt }}</td><td>{{ t.note or t.kind }}</td>
+    <td class="num {{ 'pos' if t.amount > 0 else 'neg' }}">{{ '%+d'|format(t.amount) }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endif %}
+{% endblock %}

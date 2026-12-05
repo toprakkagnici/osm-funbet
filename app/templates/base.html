@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1720">
+<title>{% block title %}OSM FunBet{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">⚽ FunBet</a>
+  {% if user %}
+  <a class="bal" href="/kuponlarim" title="Bakiye">{{ balance|money }} <small>jeton</small></a>
+  {% endif %}
+</header>
+{% if user %}
+<nav class="tabs">
+  <a href="/maclar" class="{{ 'on' if request.url.path.startswith('/maclar') }}">Maçlar</a>
+  <a href="/kuponlarim" class="{{ 'on' if request.url.path.startswith('/kuponlarim') }}">Kuponlarım</a>
+  <a href="/siralama" class="{{ 'on' if request.url.path.startswith('/siralama') or request.url.path.startswith('/kuponlar') }}">Sıralama</a>
+  <a href="/lig" class="{{ 'on' if request.url.path.startswith('/lig') }}">Lig</a>
+  {% if user.is_admin %}<a href="/admin" class="{{ 'on' if request.url.path.startswith('/admin') }}">Admin</a>{% endif %}
+</nav>
+{% endif %}
+<main>
+  {% for kind, msg in flashes %}<div class="flash {{ kind }}">{{ msg }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% if user %}
+<footer class="foot">
+  <a href="/nasil">Oranlar nasıl hesaplanıyor?</a> · <a href="/sifre">Şifre</a> · <a href="/cikis">Çıkış ({{ user.username }})</a>
+</footer>
+{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

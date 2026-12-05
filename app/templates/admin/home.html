@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<div class="stats">
+  <div class="card"><b>{{ n_teams }}</b><span>takım</span></div>
+  <div class="card"><b>{{ n_matches }}</b><span>maç</span></div>
+  <div class="card"><b>{{ n_users }}</b><span>oyuncu</span></div>
+  <div class="card"><b>{{ open_coupons }}</b><span>açık kupon</span></div>
+</div>
+
+{% if pending %}
+<div class="card warn">
+  <b>Sonucu girilmemiş {{ pending|length }} maç var.</b>
+  <a class="btn primary" href="/admin/sonuclar?gun={{ pending[0].matchday }}">Sonuçları gir →</a>
+</div>
+{% endif %}
+
+<div class="card prose">
+  <h2>Kurulum sırası</h2>
+  <ol>
+    <li><a href="/admin/takimlar">Takımlar</a>: 18 takımı menajer ve kadro değeriyle ekle (toplu yapıştırma var).</li>
+    <li><a href="/admin/fikstur">Fikstür</a>: OSM'deki fikstürü yapıştır ya da otomatik oluştur.</li>
+    <li><a href="/admin/kullanicilar">Kullanıcılar</a>: Arkadaşlarına hesap aç.</li>
+    <li>Her maç gününden sonra <a href="/admin/sonuclar">Sonuçlar</a>'dan skorları gir. Kuponlar ve oranlar otomatik güncellenir.</li>
+    <li>Kadro değerleri değiştikçe Takımlar sayfasından güncelle.</li>
+  </ol>
+</div>
+{% endblock %}
