@@ -87,6 +87,7 @@ def place_coupon(db: Session, user: User, items: list[SlipItem], stake: int, now
         raise BetError("Yetersiz bakiye.")
 
     lock = st.get_int(db, "lock_minutes")
+    own_ok = st.get_int(db, "own_match_bets") == 1
     state = load_state(db)
     changed = []
     selections = []
@@ -99,6 +100,8 @@ def place_coupon(db: Session, user: User, items: list[SlipItem], stake: int, now
             raise BetError("Maç bulunamadı.")
         if not is_open_for_betting(m, lock, now):
             raise BetError(f"{m.home.name} - {m.away.name} maçı bahise kapandı.")
+        if not own_ok and user.team_id in (m.home_id, m.away_id):
+            raise BetError(f"Kendi takımının maçına ({m.home.name} - {m.away.name}) bahis yapılamaz.")
         odds = state.odds(m)[it.market][it.pick]
         if abs(odds - it.seen_odds) > 0.001:
             changed.append(f"{m.home.name} - {m.away.name} {eng.pick_label(it.market, it.pick)}: {it.seen_odds:.2f} → {odds:.2f}")

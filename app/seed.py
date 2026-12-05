@@ -1,7 +1,7 @@
 """İlk açılışta lig verisini (takımlar + fikstür) app/seed_data/ klasöründen yükler.
 
 Sadece tablolar boşsa çalışır; mevcut veriye asla dokunmaz.
-Maç saati SEED_KICK_TIME ortam değişkeninden gelir (varsayılan 20:00);
+Maç saati SEED_KICK_TIME ortam değişkeninden gelir (varsayılan 21:45);
 sonradan Admin → Fikstür → "Tüm maç saatlerini değiştir" ile düzeltilebilir.
 """
 
@@ -31,7 +31,7 @@ def seed_league(db: Session) -> tuple[int, int]:
         db.flush()
 
     if db.query(Match).count() == 0 and (DATA / "fixture.csv").exists():
-        kick = time.fromisoformat(os.getenv("SEED_KICK_TIME", "20:00"))
+        kick = time.fromisoformat(os.getenv("SEED_KICK_TIME", "21:45"))
         teams = {t.name: t.id for t in db.query(Team).all()}
         with open(DATA / "fixture.csv", encoding="utf-8") as f:
             rows = list(csv.DictReader(f))

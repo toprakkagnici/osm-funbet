@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card narrow">
+  <h1>Hesap aç</h1>
+  {% if not open_ %}
+    <p>Kayıtlar şu an kapalı. Lig yöneticisine yaz.</p>
+  {% elif not teams %}
+    <p>Bütün takımlar sahiplenilmiş. Takımın yanlışlıkla başkası tarafından alındıysa lig yöneticisine yaz.</p>
+  {% else %}
+  <form method="post" action="/kayit" class="stack">
+    <label>Takımın
+      <select name="team_id" required>
+        <option value="">— OSM'de yönettiğin takımı seç —</option>
+        {% for t in teams %}<option value="{{ t.id }}" {{ 'selected' if form.team_id == t.id }}>{{ t.name }}{% if t.manager %} ({{ t.manager }}){% endif %}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Kullanıcı adı<input name="username" value="{{ form.username or '' }}" autocomplete="username" autocapitalize="none" minlength="3" maxlength="30" required>
+      <span class="muted small">Giriş için. Küçük harf, rakam, nokta, tire (Türkçe karakter yok).</span></label>
+    <label>Görünen ad<input name="display_name" value="{{ form.display_name or '' }}" maxlength="100" placeholder="Boş bırakırsan OSM adın kullanılır"></label>
+    <label>Şifre<input name="password" type="password" autocomplete="new-password" minlength="6" required></label>
+    {% if need_code %}<label>Davet kodu<input name="code" autocapitalize="none" required></label>{% endif %}
+    <button class="btn primary">Hesabı aç</button>
+  </form>
+  {% endif %}
+  <p class="muted small">Zaten hesabın var mı? <a href="/giris">Giriş yap</a></p>
+</div>
+{% endblock %}

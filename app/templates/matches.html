@@ -19,7 +19,8 @@
 </div>
 
 {% for r in rows %}
-<div class="match card">
+<div class="match card{{ ' mine' if user.team_id in (r.m.home_id, r.m.away_id) }}">
+  {% if user.team_id in (r.m.home_id, r.m.away_id) %}<div class="tag mine-tag">Senin maçın</div>{% endif %}
   <div class="mhead">
     <div class="team"><span>{{ r.m.home.name }}</span><small class="muted">{{ r.ph|round|int }}</small></div>
     <div class="score">

@@ -17,6 +17,8 @@ DATABASE_URL = _db_url()
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-degistir")
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+# Doluysa kayıt olurken bu davet kodu istenir
+REGISTER_CODE = os.getenv("REGISTER_CODE", "").strip()
 TZ = ZoneInfo(os.getenv("APP_TIMEZONE", "Europe/Istanbul"))
 
 

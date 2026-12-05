@@ -27,6 +27,8 @@ DEFAULTS: dict[str, tuple[str, str, str]] = {
     "max_selections": ("8", "Kupondaki max. maç", ""),
     "max_total_odds": ("1000", "Max. toplam oran", "Kombine kuponun toplam oranı bunu geçemez."),
     "lock_minutes": ("5", "Kapanış (dk)", "Maç saatinden kaç dakika önce bahis kapanır."),
+    "own_match_bets": ("1", "Kendi maçına bahis", "1 = menajer kendi takımının maçına bahis yapabilir, 0 = yapamaz."),
+    "registration_open": ("1", "Kayıt açık", "1 = arkadaşlar kendi hesabını açıp takım seçebilir, 0 = kapalı."),
 }
 
 ENGINE_KEYS = [

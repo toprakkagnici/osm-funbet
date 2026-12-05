@@ -2,6 +2,12 @@
 {% block content %}
 {% include "admin/_nav.html" %}
 <h1>Kullanıcılar</h1>
+<div class="card small">
+  Arkadaşların <b>/kayit</b> sayfasından kendileri hesap açıp takımlarını seçebilir. Linki gruba at:
+  <code>{{ request.base_url }}kayit</code>
+  {% if register_code %}<br>Kayıt için davet kodu gerekiyor (Railway'deki REGISTER_CODE).{% endif %}
+  <br>Takımlar: {{ users|selectattr('team_id')|list|length }}/{{ teams|length }} sahiplenildi.
+</div>
 
 <form method="post" action="/admin/kullanicilar/ekle" class="card stack">
   <h2>Yeni kullanıcı</h2>
@@ -16,7 +22,14 @@
 
 {% for u in users %}
 <details class="card">
-  <summary><b>{{ u.name }}</b> <span class="muted">@{{ u.username }}{% if u.is_admin %} · admin{% endif %}</span> <span class="right-f">{{ bals.get(u.id, 0)|money }} jeton</span></summary>
+  <summary><b>{{ u.name }}</b> <span class="muted">@{{ u.username }}{% if u.team %} · {{ u.team.name }}{% endif %}{% if u.is_admin %} · admin{% endif %}</span> <span class="right-f">{{ bals.get(u.id, 0)|money }} jeton</span></summary>
+  <form method="post" action="/admin/kullanicilar/{{ u.id }}/takim" class="row">
+    <select name="team_id">
+      <option value="">— Takım yok —</option>
+      {% for t in teams %}<option value="{{ t.id }}" {{ 'selected' if u.team_id == t.id }}>{{ t.name }}</option>{% endfor %}
+    </select>
+    <button class="btn small">Takımı ata</button>
+  </form>
   <form method="post" action="/admin/kullanicilar/{{ u.id }}/sifre" class="row">
     <input name="password" placeholder="Yeni şifre" minlength="6" required>
     <button class="btn small">Şifreyi sıfırla</button>

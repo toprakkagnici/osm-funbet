@@ -120,3 +120,7 @@ label { display: block; }
   .tbl th, .tbl td { padding: .4rem .2rem; font-size: .85rem; }
   .results td:first-child, .results td:nth-child(3) { font-size: .8rem; }
 }
+
+.match.mine { border-color: #eab308; }
+.mine-tag { display: inline-block; background: #854d0e; margin-bottom: .4rem; }
+select { appearance: auto; }

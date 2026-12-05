@@ -161,3 +161,67 @@ def test_admin_password_synced_from_env(monkeypatch):
     main._startup()
     with TestClient(app) as c:
         login(c, "admin", "adminpass")
+
+
+def test_register_and_claim_team():
+    from app.models import Team, User
+    from app import settings_store as st
+    with SessionLocal() as db:
+        team = db.query(Team).order_by(Team.id).first()
+        tid = team.id
+    with TestClient(app) as c:
+        page = c.get("/kayit")
+        assert page.status_code == 200 and f'value="{tid}"' in page.text
+        r = c.post("/kayit", data={"username": "Mehmet", "password": "mehmet1", "team_id": tid})
+        assert "Hoş geldin" in r.text and "Senin maçın" in r.text or "Hoş geldin" in r.text
+    with SessionLocal() as db:
+        u = db.query(User).filter(User.username == "mehmet").one()
+        assert u.team_id == tid and betting.balance(db, u.id) == 1000
+        assert u.display_name  # boşsa takım menajeri
+    # aynı takım ikinci kez alınamaz
+    with TestClient(app) as c:
+        assert f'value="{tid}"' not in c.get("/kayit").text
+        r = c.post("/kayit", data={"username": "baska", "password": "baska12", "team_id": tid})
+        assert "başka bir kullanıcıya ait" in r.text
+        r = c.post("/kayit", data={"username": "ç!", "password": "baska12", "team_id": tid + 1})
+        assert "Kullanıcı adı" in r.text
+
+    # kendi maçına bahis kapatılınca reddedilir
+    with SessionLocal() as db:
+        st.set_value(db, "own_match_bets", "0")
+        db.commit()
+        u = db.query(User).filter(User.username == "mehmet").one()
+        m = db.query(Match).filter(
+            Match.status == "scheduled", Match.kickoff > now_local(),
+            (Match.home_id == tid) | (Match.away_id == tid),
+        ).first()
+        o = betting.load_state(db).odds(m)["1X2"]["1"]
+        with pytest.raises(betting.BetError, match="Kendi takımının"):
+            betting.place_coupon(db, u, [betting.SlipItem(m.id, "1X2", "1", o)], 50)
+        st.set_value(db, "own_match_bets", "1")
+        db.commit()
+
+
+def test_admin_assigns_team(admin):
+    from app.models import User
+    with SessionLocal() as db:
+        u = db.query(User).filter(User.username == "mehmet").one()
+        uid, old = u.id, u.team_id
+        admin_id = db.query(User).filter(User.username == "admin").one().id
+    admin.post(f"/admin/kullanicilar/{admin_id}/takim", data={"team_id": str(old)})
+    with SessionLocal() as db:
+        assert db.get(User, admin_id).team_id == old
+        assert db.get(User, uid).team_id is None  # takım öncekinden alındı
+    assert "sahiplenildi" in admin.get("/admin/kullanicilar").text
+
+
+def test_kickoff_migration_runs_once():
+    from app.migrations import run_migrations
+    from app.models import Setting
+    with SessionLocal() as db:
+        db.query(Setting).filter(Setting.key.like("_migration:%")).delete(synchronize_session=False)
+        db.commit()
+        assert run_migrations(db) == ["2026-12-kickoff-2145"]
+        m = db.query(Match).filter(Match.status == "scheduled").first()
+        assert (m.kickoff.hour, m.kickoff.minute) == (21, 45)
+        assert run_migrations(db) == []

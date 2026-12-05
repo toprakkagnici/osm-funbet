@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from contextlib import asynccontextmanager
 from datetime import date, datetime, time
 from pathlib import Path
@@ -17,7 +18,7 @@ from . import engine as eng
 from . import fixtures as fx
 from . import settings_store as st
 from .auth import hash_password, verify_password
-from .config import ADMIN_PASSWORD, ADMIN_USERNAME, SECRET_KEY, now_local
+from .config import ADMIN_PASSWORD, ADMIN_USERNAME, REGISTER_CODE, SECRET_KEY, now_local
 from .league import (
     betting_closes_at,
     default_matchday,
@@ -26,6 +27,7 @@ from .league import (
     matchdays,
     standings,
 )
+from .migrations import run_migrations
 from .seed import seed_league
 from .models import Coupon, Match, SessionLocal, Team, Txn, User, init_db
 
@@ -127,6 +129,7 @@ def _startup() -> None:
     init_db()
     with SessionLocal() as db:
         seed_league(db)
+        run_migrations(db)
         if ADMIN_PASSWORD:
             # Admin hesabı Railway'deki ADMIN_PASSWORD ile her açılışta eşitlenir:
             # şifreyi unutursan değişkeni değiştirip servisi yeniden başlatman yeterli.
@@ -167,6 +170,63 @@ def login(request: Request, username: str = Form(...), password: str = Form(...)
     request.session.clear()
     request.session["uid"] = u.id
     return redirect("/")
+
+
+def _free_teams(db: Session) -> list[Team]:
+    taken = {tid for (tid,) in db.query(User.team_id).filter(User.team_id.isnot(None))}
+    return [t for t in db.query(Team).order_by(Team.name).all() if t.id not in taken]
+
+
+@app.get("/kayit", response_class=HTMLResponse)
+def register_page(request: Request, db: Session = Depends(get_db)):
+    return render(
+        request, "register.html", db, None,
+        teams=_free_teams(db), open_=st.get_int(db, "registration_open") == 1, need_code=bool(REGISTER_CODE),
+        form=request.session.pop("reg_form", {}),
+    )
+
+
+@app.post("/kayit")
+def register(
+    request: Request,
+    username: str = Form(...),
+    password: str = Form(...),
+    team_id: int = Form(...),
+    display_name: str = Form(""),
+    code: str = Form(""),
+    db: Session = Depends(get_db),
+):
+    username = username.strip().lower()
+    request.session["reg_form"] = {"username": username, "display_name": display_name, "team_id": team_id}
+
+    def fail(msg: str):
+        flash(request, msg, "err")
+        return redirect("/kayit")
+
+    if st.get_int(db, "registration_open") != 1:
+        return fail("Kayıtlar şu an kapalı.")
+    if REGISTER_CODE and code.strip() != REGISTER_CODE:
+        return fail("Davet kodu hatalı.")
+    if not re.fullmatch(r"[a-z0-9_.\-]{3,30}", username):
+        return fail("Kullanıcı adı 3-30 karakter olmalı; harf, rakam, nokta, tire, alt çizgi kullanılabilir.")
+    if len(password) < 6:
+        return fail("Şifre en az 6 karakter olmalı.")
+    if db.query(User).filter(User.username == username).first():
+        return fail("Bu kullanıcı adı alınmış.")
+    team = db.get(Team, team_id)
+    if not team or team not in _free_teams(db):
+        return fail("Bu takım başka bir kullanıcıya ait. Takımın yanlış alındıysa admine yaz.")
+    try:
+        u = betting.create_user(db, username, hash_password(password), display_name.strip() or team.manager)
+        u.team_id = team.id
+        db.commit()
+    except Exception:
+        db.rollback()
+        return fail("Kayıt tamamlanamadı, tekrar dene.")
+    request.session.clear()
+    request.session["uid"] = u.id
+    flash(request, f"Hoş geldin {u.name}! {team.name} senin takımın. Hesabına {betting.balance(db, u.id)} jeton yüklendi.")
+    return redirect("/maclar")
 
 
 @app.get("/cikis")
@@ -616,7 +676,8 @@ async def admin_results_save(request: Request, db: Session = Depends(get_db), us
 @app.get("/admin/kullanicilar", response_class=HTMLResponse)
 def admin_users(request: Request, db: Session = Depends(get_db), user: User = Depends(admin_user)):
     users = db.query(User).order_by(User.username).all()
-    return render(request, "admin/users.html", db, user, users=users, bals=betting.balances(db))
+    teams = db.query(Team).order_by(Team.name).all()
+    return render(request, "admin/users.html", db, user, users=users, bals=betting.balances(db), teams=teams, register_code=bool(REGISTER_CODE))
 
 
 @app.post("/admin/kullanicilar/ekle")
@@ -651,6 +712,23 @@ def admin_user_reset(uid: int, request: Request, password: str = Form(...), db: 
         flash(request, f"{u.username} şifresi sıfırlandı.")
     else:
         flash(request, "Şifre en az 6 karakter olmalı.", "err")
+    return redirect("/admin/kullanicilar")
+
+
+@app.post("/admin/kullanicilar/{uid}/takim")
+def admin_user_team(uid: int, request: Request, team_id: str = Form(""), db: Session = Depends(get_db), user: User = Depends(admin_user)):
+    u = db.get(User, uid)
+    if not u:
+        return redirect("/admin/kullanicilar")
+    new_id = int(team_id) if team_id else None
+    if new_id:
+        owner = db.query(User).filter(User.team_id == new_id, User.id != u.id).first()
+        if owner:
+            owner.team_id = None  # takım başkasındaysa ondan alınır
+            db.flush()
+    u.team_id = new_id
+    db.commit()
+    flash(request, f"{u.username}: takım {'güncellendi' if new_id else 'kaldırıldı'}.")
     return redirect("/admin/kullanicilar")
 
 

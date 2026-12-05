@@ -53,6 +53,10 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(200))
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
+    # Kullanıcının OSM'de yönettiği takım (her takım tek kullanıcıya ait)
+    team_id: Mapped[int | None] = mapped_column(ForeignKey("teams.id"), nullable=True, unique=True)
+
+    team: Mapped["Team | None"] = relationship(lazy="joined")
 
     @property
     def name(self) -> str:
@@ -120,3 +124,15 @@ SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 def init_db() -> None:
     Base.metadata.create_all(engine)
+    _add_missing_columns()
+
+
+def _add_missing_columns() -> None:
+    """create_all mevcut tabloya kolon eklemez; yeni kolonları burada ekliyoruz."""
+    from sqlalchemy import inspect, text
+
+    cols = {c["name"] for c in inspect(engine).get_columns("users")}
+    if "team_id" not in cols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE users ADD COLUMN team_id INTEGER REFERENCES teams(id)"))
+            conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ux_users_team_id ON users (team_id)"))
