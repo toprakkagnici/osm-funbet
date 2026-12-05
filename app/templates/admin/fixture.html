@@ -28,6 +28,15 @@
 </form>
 {% else %}
 
+<form method="post" action="/admin/fikstur/tum-saatler" class="card stack">
+  <h2>Tüm maç saatlerini değiştir</h2>
+  <p class="muted small">Oynanmamış bütün maçların saati değişir, tarihler aynı kalır. Bahisler bu saatten birkaç dakika önce kapanır.</p>
+  <div class="row">
+    <label>Maç saati <input type="time" name="kick_time" value="{{ (by_day.values()|first|first).kickoff.strftime('%H:%M') }}" required></label>
+    <button class="btn primary">Uygula</button>
+  </div>
+</form>
+
 <form method="post" action="/admin/fikstur/saat" class="card stack">
   <h2>Hafta tarihini değiştir</h2>
   <div class="row">

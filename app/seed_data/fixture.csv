@@ -1,0 +1,307 @@
+hafta,tarih,ev,deplasman
+1,2026-12-08,Alanyaspor,Erzurumspor
+1,2026-12-08,Amed SK,Kasımpaşa
+1,2026-12-08,Çorum FK,Beşiktaş
+1,2026-12-08,Eyüpspor,Fenerbahçe
+1,2026-12-08,Gaziantep,Çaykur Rizespor
+1,2026-12-08,İstanbul Başakşehir,Kocaelispor
+1,2026-12-08,Konyaspor,Göztepe
+1,2026-12-08,Samsunspor,Gençlerbirliği
+1,2026-12-08,Trabzonspor,Galatasaray
+2,2026-12-09,Beşiktaş,Konyaspor
+2,2026-12-09,Çaykur Rizespor,Amed SK
+2,2026-12-09,Erzurumspor,İstanbul Başakşehir
+2,2026-12-09,Fenerbahçe,Alanyaspor
+2,2026-12-09,Galatasaray,Gaziantep
+2,2026-12-09,Gençlerbirliği,Eyüpspor
+2,2026-12-09,Göztepe,Samsunspor
+2,2026-12-09,Kasımpaşa,Trabzonspor
+2,2026-12-09,Kocaelispor,Çorum FK
+3,2026-12-10,Alanyaspor,Kocaelispor
+3,2026-12-10,Beşiktaş,Erzurumspor
+3,2026-12-10,Çorum FK,Galatasaray
+3,2026-12-10,Eyüpspor,Göztepe
+3,2026-12-10,Fenerbahçe,Çaykur Rizespor
+3,2026-12-10,Gaziantep,Gençlerbirliği
+3,2026-12-10,İstanbul Başakşehir,Amed SK
+3,2026-12-10,Konyaspor,Kasımpaşa
+3,2026-12-10,Trabzonspor,Samsunspor
+4,2026-12-12,Amed SK,Gaziantep
+4,2026-12-12,Çaykur Rizespor,Alanyaspor
+4,2026-12-12,Erzurumspor,Konyaspor
+4,2026-12-12,Galatasaray,Eyüpspor
+4,2026-12-12,Gençlerbirliği,Fenerbahçe
+4,2026-12-12,Göztepe,Çorum FK
+4,2026-12-12,Kasımpaşa,Beşiktaş
+4,2026-12-12,Kocaelispor,Trabzonspor
+4,2026-12-12,Samsunspor,İstanbul Başakşehir
+5,2026-12-13,Beşiktaş,Kocaelispor
+5,2026-12-13,Çorum FK,Çaykur Rizespor
+5,2026-12-13,Eyüpspor,İstanbul Başakşehir
+5,2026-12-13,Fenerbahçe,Göztepe
+5,2026-12-13,Galatasaray,Amed SK
+5,2026-12-13,Gaziantep,Alanyaspor
+5,2026-12-13,Gençlerbirliği,Kasımpaşa
+5,2026-12-13,Konyaspor,Samsunspor
+5,2026-12-13,Trabzonspor,Erzurumspor
+6,2026-12-14,Alanyaspor,Galatasaray
+6,2026-12-14,Amed SK,Konyaspor
+6,2026-12-14,Çaykur Rizespor,Beşiktaş
+6,2026-12-14,Erzurumspor,Eyüpspor
+6,2026-12-14,İstanbul Başakşehir,Gençlerbirliği
+6,2026-12-14,Kasımpaşa,Göztepe
+6,2026-12-14,Kocaelispor,Fenerbahçe
+6,2026-12-14,Samsunspor,Gaziantep
+6,2026-12-14,Trabzonspor,Çorum FK
+7,2026-12-15,Beşiktaş,Gaziantep
+7,2026-12-15,Çorum FK,Alanyaspor
+7,2026-12-15,Eyüpspor,Samsunspor
+7,2026-12-15,Fenerbahçe,Erzurumspor
+7,2026-12-15,Galatasaray,Çaykur Rizespor
+7,2026-12-15,Gençlerbirliği,Amed SK
+7,2026-12-15,Göztepe,Kocaelispor
+7,2026-12-15,Kasımpaşa,İstanbul Başakşehir
+7,2026-12-15,Konyaspor,Trabzonspor
+8,2026-12-16,Alanyaspor,Beşiktaş
+8,2026-12-16,Amed SK,Çorum FK
+8,2026-12-16,Çaykur Rizespor,Göztepe
+8,2026-12-16,Erzurumspor,Galatasaray
+8,2026-12-16,Gaziantep,Eyüpspor
+8,2026-12-16,İstanbul Başakşehir,Konyaspor
+8,2026-12-16,Kocaelispor,Kasımpaşa
+8,2026-12-16,Samsunspor,Fenerbahçe
+8,2026-12-16,Trabzonspor,Gençlerbirliği
+9,2026-12-17,Amed SK,Kocaelispor
+9,2026-12-17,Çaykur Rizespor,Trabzonspor
+9,2026-12-17,Çorum FK,İstanbul Başakşehir
+9,2026-12-17,Eyüpspor,Alanyaspor
+9,2026-12-17,Fenerbahçe,Gaziantep
+9,2026-12-17,Galatasaray,Samsunspor
+9,2026-12-17,Gençlerbirliği,Konyaspor
+9,2026-12-17,Göztepe,Beşiktaş
+9,2026-12-17,Kasımpaşa,Erzurumspor
+10,2026-12-18,Alanyaspor,Göztepe
+10,2026-12-18,Beşiktaş,Eyüpspor
+10,2026-12-18,Erzurumspor,Amed SK
+10,2026-12-18,Gaziantep,Kasımpaşa
+10,2026-12-18,İstanbul Başakşehir,Galatasaray
+10,2026-12-18,Kocaelispor,Gençlerbirliği
+10,2026-12-18,Konyaspor,Çaykur Rizespor
+10,2026-12-18,Samsunspor,Çorum FK
+10,2026-12-18,Trabzonspor,Fenerbahçe
+11,2026-12-20,Amed SK,Trabzonspor
+11,2026-12-20,Beşiktaş,Galatasaray
+11,2026-12-20,Çaykur Rizespor,İstanbul Başakşehir
+11,2026-12-20,Çorum FK,Eyüpspor
+11,2026-12-20,Fenerbahçe,Konyaspor
+11,2026-12-20,Gençlerbirliği,Alanyaspor
+11,2026-12-20,Göztepe,Gaziantep
+11,2026-12-20,Kasımpaşa,Samsunspor
+11,2026-12-20,Kocaelispor,Erzurumspor
+12,2026-12-21,Alanyaspor,Kasımpaşa
+12,2026-12-21,Beşiktaş,Fenerbahçe
+12,2026-12-21,Erzurumspor,Gençlerbirliği
+12,2026-12-21,Eyüpspor,Çaykur Rizespor
+12,2026-12-21,Gaziantep,Çorum FK
+12,2026-12-21,Göztepe,Galatasaray
+12,2026-12-21,İstanbul Başakşehir,Trabzonspor
+12,2026-12-21,Konyaspor,Kocaelispor
+12,2026-12-21,Samsunspor,Amed SK
+13,2026-12-22,Amed SK,Beşiktaş
+13,2026-12-22,Erzurumspor,Samsunspor
+13,2026-12-22,Fenerbahçe,Çorum FK
+13,2026-12-22,Gençlerbirliği,Galatasaray
+13,2026-12-22,İstanbul Başakşehir,Göztepe
+13,2026-12-22,Kasımpaşa,Eyüpspor
+13,2026-12-22,Kocaelispor,Çaykur Rizespor
+13,2026-12-22,Konyaspor,Alanyaspor
+13,2026-12-22,Trabzonspor,Gaziantep
+14,2026-12-23,Alanyaspor,İstanbul Başakşehir
+14,2026-12-23,Beşiktaş,Trabzonspor
+14,2026-12-23,Çaykur Rizespor,Kasımpaşa
+14,2026-12-23,Çorum FK,Erzurumspor
+14,2026-12-23,Eyüpspor,Amed SK
+14,2026-12-23,Galatasaray,Fenerbahçe
+14,2026-12-23,Gaziantep,Konyaspor
+14,2026-12-23,Göztepe,Gençlerbirliği
+14,2026-12-23,Kocaelispor,Samsunspor
+15,2026-12-24,Amed SK,Alanyaspor
+15,2026-12-24,Erzurumspor,Göztepe
+15,2026-12-24,Gençlerbirliği,Beşiktaş
+15,2026-12-24,İstanbul Başakşehir,Gaziantep
+15,2026-12-24,Kasımpaşa,Fenerbahçe
+15,2026-12-24,Kocaelispor,Galatasaray
+15,2026-12-24,Konyaspor,Çorum FK
+15,2026-12-24,Samsunspor,Çaykur Rizespor
+15,2026-12-24,Trabzonspor,Eyüpspor
+16,2026-12-25,Alanyaspor,Samsunspor
+16,2026-12-25,Beşiktaş,İstanbul Başakşehir
+16,2026-12-25,Çaykur Rizespor,Erzurumspor
+16,2026-12-25,Çorum FK,Gençlerbirliği
+16,2026-12-25,Eyüpspor,Konyaspor
+16,2026-12-25,Fenerbahçe,Amed SK
+16,2026-12-25,Galatasaray,Kasımpaşa
+16,2026-12-25,Gaziantep,Kocaelispor
+16,2026-12-25,Göztepe,Trabzonspor
+17,2026-12-27,Amed SK,Göztepe
+17,2026-12-27,Erzurumspor,Gaziantep
+17,2026-12-27,Gençlerbirliği,Çaykur Rizespor
+17,2026-12-27,İstanbul Başakşehir,Fenerbahçe
+17,2026-12-27,Kasımpaşa,Çorum FK
+17,2026-12-27,Kocaelispor,Eyüpspor
+17,2026-12-27,Konyaspor,Galatasaray
+17,2026-12-27,Samsunspor,Beşiktaş
+17,2026-12-27,Trabzonspor,Alanyaspor
+18,2026-12-28,Beşiktaş,Çorum FK
+18,2026-12-28,Çaykur Rizespor,Gaziantep
+18,2026-12-28,Erzurumspor,Alanyaspor
+18,2026-12-28,Fenerbahçe,Eyüpspor
+18,2026-12-28,Galatasaray,Trabzonspor
+18,2026-12-28,Gençlerbirliği,Samsunspor
+18,2026-12-28,Göztepe,Konyaspor
+18,2026-12-28,Kasımpaşa,Amed SK
+18,2026-12-28,Kocaelispor,İstanbul Başakşehir
+19,2026-12-29,Alanyaspor,Fenerbahçe
+19,2026-12-29,Amed SK,Çaykur Rizespor
+19,2026-12-29,Çorum FK,Kocaelispor
+19,2026-12-29,Eyüpspor,Gençlerbirliği
+19,2026-12-29,Gaziantep,Galatasaray
+19,2026-12-29,İstanbul Başakşehir,Erzurumspor
+19,2026-12-29,Konyaspor,Beşiktaş
+19,2026-12-29,Samsunspor,Göztepe
+19,2026-12-29,Trabzonspor,Kasımpaşa
+20,2026-12-30,Amed SK,İstanbul Başakşehir
+20,2026-12-30,Çaykur Rizespor,Fenerbahçe
+20,2026-12-30,Erzurumspor,Beşiktaş
+20,2026-12-30,Galatasaray,Çorum FK
+20,2026-12-30,Gençlerbirliği,Gaziantep
+20,2026-12-30,Göztepe,Eyüpspor
+20,2026-12-30,Kasımpaşa,Konyaspor
+20,2026-12-30,Kocaelispor,Alanyaspor
+20,2026-12-30,Samsunspor,Trabzonspor
+21,2026-12-31,Alanyaspor,Çaykur Rizespor
+21,2026-12-31,Beşiktaş,Kasımpaşa
+21,2026-12-31,Çorum FK,Göztepe
+21,2026-12-31,Eyüpspor,Galatasaray
+21,2026-12-31,Fenerbahçe,Gençlerbirliği
+21,2026-12-31,Gaziantep,Amed SK
+21,2026-12-31,İstanbul Başakşehir,Samsunspor
+21,2026-12-31,Konyaspor,Erzurumspor
+21,2026-12-31,Trabzonspor,Kocaelispor
+22,2027-01-01,Alanyaspor,Gaziantep
+22,2027-01-01,Amed SK,Galatasaray
+22,2027-01-01,Çaykur Rizespor,Çorum FK
+22,2027-01-01,Erzurumspor,Trabzonspor
+22,2027-01-01,Göztepe,Fenerbahçe
+22,2027-01-01,İstanbul Başakşehir,Eyüpspor
+22,2027-01-01,Kasımpaşa,Gençlerbirliği
+22,2027-01-01,Kocaelispor,Beşiktaş
+22,2027-01-01,Samsunspor,Konyaspor
+23,2027-01-03,Beşiktaş,Çaykur Rizespor
+23,2027-01-03,Çorum FK,Trabzonspor
+23,2027-01-03,Eyüpspor,Erzurumspor
+23,2027-01-03,Fenerbahçe,Kocaelispor
+23,2027-01-03,Galatasaray,Alanyaspor
+23,2027-01-03,Gaziantep,Samsunspor
+23,2027-01-03,Gençlerbirliği,İstanbul Başakşehir
+23,2027-01-03,Göztepe,Kasımpaşa
+23,2027-01-03,Konyaspor,Amed SK
+24,2027-01-04,Alanyaspor,Çorum FK
+24,2027-01-04,Amed SK,Gençlerbirliği
+24,2027-01-04,Çaykur Rizespor,Galatasaray
+24,2027-01-04,Erzurumspor,Fenerbahçe
+24,2027-01-04,Gaziantep,Beşiktaş
+24,2027-01-04,İstanbul Başakşehir,Kasımpaşa
+24,2027-01-04,Kocaelispor,Göztepe
+24,2027-01-04,Samsunspor,Eyüpspor
+24,2027-01-04,Trabzonspor,Konyaspor
+25,2027-01-05,Beşiktaş,Alanyaspor
+25,2027-01-05,Çorum FK,Amed SK
+25,2027-01-05,Eyüpspor,Gaziantep
+25,2027-01-05,Fenerbahçe,Samsunspor
+25,2027-01-05,Galatasaray,Erzurumspor
+25,2027-01-05,Gençlerbirliği,Trabzonspor
+25,2027-01-05,Göztepe,Çaykur Rizespor
+25,2027-01-05,Kasımpaşa,Kocaelispor
+25,2027-01-05,Konyaspor,İstanbul Başakşehir
+26,2027-01-06,Alanyaspor,Eyüpspor
+26,2027-01-06,Beşiktaş,Göztepe
+26,2027-01-06,Erzurumspor,Kasımpaşa
+26,2027-01-06,Gaziantep,Fenerbahçe
+26,2027-01-06,İstanbul Başakşehir,Çorum FK
+26,2027-01-06,Kocaelispor,Amed SK
+26,2027-01-06,Konyaspor,Gençlerbirliği
+26,2027-01-06,Samsunspor,Galatasaray
+26,2027-01-06,Trabzonspor,Çaykur Rizespor
+27,2027-01-07,Amed SK,Erzurumspor
+27,2027-01-07,Çaykur Rizespor,Konyaspor
+27,2027-01-07,Çorum FK,Samsunspor
+27,2027-01-07,Eyüpspor,Beşiktaş
+27,2027-01-07,Fenerbahçe,Trabzonspor
+27,2027-01-07,Galatasaray,İstanbul Başakşehir
+27,2027-01-07,Gençlerbirliği,Kocaelispor
+27,2027-01-07,Göztepe,Alanyaspor
+27,2027-01-07,Kasımpaşa,Gaziantep
+28,2027-01-08,Alanyaspor,Gençlerbirliği
+28,2027-01-08,Erzurumspor,Kocaelispor
+28,2027-01-08,Eyüpspor,Çorum FK
+28,2027-01-08,Galatasaray,Beşiktaş
+28,2027-01-08,Gaziantep,Göztepe
+28,2027-01-08,İstanbul Başakşehir,Çaykur Rizespor
+28,2027-01-08,Konyaspor,Fenerbahçe
+28,2027-01-08,Samsunspor,Kasımpaşa
+28,2027-01-08,Trabzonspor,Amed SK
+29,2027-01-09,Amed SK,Samsunspor
+29,2027-01-09,Çaykur Rizespor,Eyüpspor
+29,2027-01-09,Çorum FK,Gaziantep
+29,2027-01-09,Fenerbahçe,Beşiktaş
+29,2027-01-09,Galatasaray,Göztepe
+29,2027-01-09,Gençlerbirliği,Erzurumspor
+29,2027-01-09,Kasımpaşa,Alanyaspor
+29,2027-01-09,Kocaelispor,Konyaspor
+29,2027-01-09,Trabzonspor,İstanbul Başakşehir
+30,2027-01-10,Alanyaspor,Konyaspor
+30,2027-01-10,Beşiktaş,Amed SK
+30,2027-01-10,Çaykur Rizespor,Kocaelispor
+30,2027-01-10,Çorum FK,Fenerbahçe
+30,2027-01-10,Eyüpspor,Kasımpaşa
+30,2027-01-10,Galatasaray,Gençlerbirliği
+30,2027-01-10,Gaziantep,Trabzonspor
+30,2027-01-10,Göztepe,İstanbul Başakşehir
+30,2027-01-10,Samsunspor,Erzurumspor
+31,2027-01-11,Amed SK,Eyüpspor
+31,2027-01-11,Erzurumspor,Çorum FK
+31,2027-01-11,Fenerbahçe,Galatasaray
+31,2027-01-11,Gençlerbirliği,Göztepe
+31,2027-01-11,İstanbul Başakşehir,Alanyaspor
+31,2027-01-11,Kasımpaşa,Çaykur Rizespor
+31,2027-01-11,Konyaspor,Gaziantep
+31,2027-01-11,Samsunspor,Kocaelispor
+31,2027-01-11,Trabzonspor,Beşiktaş
+32,2027-01-12,Alanyaspor,Amed SK
+32,2027-01-12,Beşiktaş,Gençlerbirliği
+32,2027-01-12,Çaykur Rizespor,Samsunspor
+32,2027-01-12,Çorum FK,Konyaspor
+32,2027-01-12,Eyüpspor,Trabzonspor
+32,2027-01-12,Fenerbahçe,Kasımpaşa
+32,2027-01-12,Galatasaray,Kocaelispor
+32,2027-01-12,Gaziantep,İstanbul Başakşehir
+32,2027-01-12,Göztepe,Erzurumspor
+33,2027-01-13,Amed SK,Fenerbahçe
+33,2027-01-13,Erzurumspor,Çaykur Rizespor
+33,2027-01-13,Gençlerbirliği,Çorum FK
+33,2027-01-13,İstanbul Başakşehir,Beşiktaş
+33,2027-01-13,Kasımpaşa,Galatasaray
+33,2027-01-13,Kocaelispor,Gaziantep
+33,2027-01-13,Konyaspor,Eyüpspor
+33,2027-01-13,Samsunspor,Alanyaspor
+33,2027-01-13,Trabzonspor,Göztepe
+34,2027-01-15,Alanyaspor,Trabzonspor
+34,2027-01-15,Beşiktaş,Samsunspor
+34,2027-01-15,Çaykur Rizespor,Gençlerbirliği
+34,2027-01-15,Çorum FK,Kasımpaşa
+34,2027-01-15,Eyüpspor,Kocaelispor
+34,2027-01-15,Fenerbahçe,İstanbul Başakşehir
+34,2027-01-15,Galatasaray,Konyaspor
+34,2027-01-15,Gaziantep,Erzurumspor
+34,2027-01-15,Göztepe,Amed SK

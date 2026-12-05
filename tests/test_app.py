@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 _tmp = tempfile.mkdtemp()
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
 os.environ["ADMIN_PASSWORD"] = "adminpass"
+os.environ["SEED_DATA"] = "0"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -140,3 +141,23 @@ def test_requires_login():
     with TestClient(app) as c:
         r = c.get("/maclar", follow_redirects=False)
         assert r.status_code == 303 and r.headers["location"] == "/giris"
+
+
+def test_bulk_time_change(admin):
+    r = admin.post("/admin/fikstur/tum-saatler", data={"kick_time": "21:30"})
+    assert "saati 21:30 yapıldı" in r.text
+    with SessionLocal() as db:
+        m = db.query(Match).filter(Match.status == "scheduled").first()
+        assert (m.kickoff.hour, m.kickoff.minute) == (21, 30)
+
+
+def test_admin_password_synced_from_env(monkeypatch):
+    from app import main
+    from app.auth import hash_password
+    from app.models import User
+    with SessionLocal() as db:
+        db.query(User).filter(User.username == "admin").one().password_hash = hash_password("eski")
+        db.commit()
+    main._startup()
+    with TestClient(app) as c:
+        login(c, "admin", "adminpass")

@@ -26,6 +26,7 @@ from .league import (
     matchdays,
     standings,
 )
+from .seed import seed_league
 from .models import Coupon, Match, SessionLocal, Team, Txn, User, init_db
 
 BASE = Path(__file__).parent
@@ -124,15 +125,19 @@ def redirect(url: str) -> RedirectResponse:
 
 def _startup() -> None:
     init_db()
-    if ADMIN_PASSWORD:
-        with SessionLocal() as db:
+    with SessionLocal() as db:
+        seed_league(db)
+        if ADMIN_PASSWORD:
+            # Admin hesabı Railway'deki ADMIN_PASSWORD ile her açılışta eşitlenir:
+            # şifreyi unutursan değişkeni değiştirip servisi yeniden başlatman yeterli.
             u = db.query(User).filter(User.username == ADMIN_USERNAME).first()
             if not u:
                 betting.create_user(db, ADMIN_USERNAME, hash_password(ADMIN_PASSWORD), "Admin", is_admin=True)
-                db.commit()
-            elif not u.is_admin:
+            else:
                 u.is_admin = True
-                db.commit()
+                if not verify_password(ADMIN_PASSWORD, u.password_hash):
+                    u.password_hash = hash_password(ADMIN_PASSWORD)
+            db.commit()
 
 
 @app.get("/health")
@@ -521,6 +526,25 @@ def admin_fixture_shift(
         m.kickoff = ko
     db.commit()
     flash(request, f"{matchday}. hafta {fmt_dt(ko)} olarak güncellendi.")
+    return redirect("/admin/fikstur")
+
+
+@app.post("/admin/fikstur/tum-saatler")
+def admin_fixture_all_times(
+    request: Request, kick_time: str = Form(...), db: Session = Depends(get_db), user: User = Depends(admin_user)
+):
+    """Oynanmamış tüm maçların saatini değiştirir (tarihler aynı kalır)."""
+    try:
+        t = time.fromisoformat(kick_time)
+    except ValueError:
+        flash(request, "Saat anlaşılamadı.", "err")
+        return redirect("/admin/fikstur")
+    n = 0
+    for m in db.query(Match).filter(Match.status == "scheduled").all():
+        m.kickoff = datetime.combine(m.kickoff.date(), t)
+        n += 1
+    db.commit()
+    flash(request, f"{n} maçın saati {t:%H:%M} yapıldı.")
     return redirect("/admin/fikstur")
 
 
