@@ -141,8 +141,14 @@ def _startup() -> None:
 
 
 @app.get("/health")
-def health():
-    return {"ok": True}
+def health(db: Session = Depends(get_db)):
+    return {
+        "ok": True,
+        "db": db.get_bind().dialect.name,  # "postgresql" olmalı; "sqlite" = veriler kalıcı değil
+        "teams": db.query(Team).count(),
+        "matches": db.query(Match).count(),
+        "admin_ready": db.query(User).filter(User.is_admin.is_(True)).count() > 0,
+    }
 
 
 # ---------------------------------------------------------------- giriş
