@@ -10,6 +10,7 @@ from fastapi import Depends, FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from sqlalchemy import case
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -29,6 +30,7 @@ from .league import (
 )
 from .migrations import run_migrations
 from .seed import seed_league
+from .team_style import initials, team_style
 from .models import Coupon, Match, SessionLocal, Team, Txn, User, init_db
 
 BASE = Path(__file__).parent
@@ -63,6 +65,8 @@ templates.env.filters["dt"] = fmt_dt
 templates.env.filters["money"] = fmt_money
 templates.env.filters["pct"] = lambda v: f"%{v * 100:.0f}"
 templates.env.globals["pick_label"] = eng.pick_label
+templates.env.globals["team_style"] = team_style
+templates.env.globals["initials"] = initials
 
 
 # ---------------------------------------------------------------- altyapı
@@ -116,8 +120,10 @@ def render(request: Request, name: str, db: Session, user: User | None, **ctx) -
     msgs = request.session.pop("flash", [])
     ctx.setdefault("clear_slip", request.session.pop("clear_slip", False))
     bal = betting.balance(db, user.id) if user else 0
+    open_n = db.query(Coupon).filter(Coupon.user_id == user.id, Coupon.status == "open").count() if user else 0
     return templates.TemplateResponse(
-        request, name, {"user": user, "balance": bal, "flashes": msgs, "now": now_local(), **ctx}
+        request, name,
+        {"user": user, "balance": bal, "open_coupons": open_n, "flashes": msgs, "now": now_local(), **ctx},
     )
 
 
@@ -293,6 +299,8 @@ def matches_page(request: Request, gun: int | None = None, db: Session = Depends
             }
         )
     idx = days.index(gun) if gun in days else -1
+    form = {r["team"].id: r["form"] for r in standings(db, state.teams)}
+    open_closes = [r["closes"] for r in rows if r["open"]]
     return render(
         request,
         "matches.html",
@@ -300,6 +308,9 @@ def matches_page(request: Request, gun: int | None = None, db: Session = Depends
         user,
         rows=rows,
         gun=gun,
+        day_strip=_day_strip(db),
+        form=form,
+        next_close=min(open_closes) if open_closes else None,
         prev_day=days[idx - 1] if idx > 0 else None,
         next_day=days[idx + 1] if 0 <= idx < len(days) - 1 else None,
         total_days=len(days),
@@ -307,6 +318,24 @@ def matches_page(request: Request, gun: int | None = None, db: Session = Depends
         max_stake=st.get_int(db, "max_stake"),
         max_selections=st.get_int(db, "max_selections"),
     )
+
+
+def _day_strip(db: Session) -> list[dict]:
+    """Hafta şeridi: her hafta için tarih ve durum."""
+    from sqlalchemy import func
+
+    rows = (
+        db.query(
+            Match.matchday,
+            func.min(Match.kickoff),
+            func.count(Match.id),
+            func.sum(case((Match.status != "scheduled", 1), else_=0)),
+        )
+        .group_by(Match.matchday)
+        .order_by(Match.matchday)
+        .all()
+    )
+    return [{"day": d, "date": k, "total": n, "done": int(f or 0)} for d, k, n, f in rows]
 
 
 @app.post("/kupon")
@@ -344,7 +373,16 @@ def place_bet(
 def my_coupons(request: Request, db: Session = Depends(get_db), user: User = Depends(current_user)):
     coupons = db.query(Coupon).filter(Coupon.user_id == user.id).order_by(Coupon.id.desc()).limit(200).all()
     txns = db.query(Txn).filter(Txn.user_id == user.id).order_by(Txn.id.desc()).limit(30).all()
-    return render(request, "coupons.html", db, user, coupons=coupons, txns=txns, title="Kuponlarım", mine=True)
+    settled = [c for c in coupons if c.status in ("won", "lost")]
+    staked = sum(c.stake for c in settled)
+    summary = {
+        "open": sum(1 for c in coupons if c.status == "open"),
+        "open_stake": sum(c.stake for c in coupons if c.status == "open"),
+        "won": sum(1 for c in settled if c.status == "won"),
+        "settled": len(settled),
+        "profit": sum(c.payout for c in settled) - staked,
+    }
+    return render(request, "coupons.html", db, user, coupons=coupons, txns=txns, title="Kuponlarım", mine=True, summary=summary)
 
 
 @app.get("/kuponlar", response_class=HTMLResponse)

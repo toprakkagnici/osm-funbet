@@ -1,77 +1,131 @@
 {% extends "base.html" %}
-{% macro ob(r, market, pick) -%}
+{% from "_macros.html" import badge, form_dots, icon with context %}
+{% macro ob(r, market, pick, p=None) -%}
   {%- set o = r.odds[market][pick] -%}
   <button type="button" class="odd" data-mid="{{ r.m.id }}" data-market="{{ market }}" data-pick="{{ pick }}"
     data-odds="{{ '%.2f'|format(o) }}" data-label="{{ pick_label(market, pick) }}"
     data-match="{{ r.m.home.name }} - {{ r.m.away.name }}">
-    <span>{{ pick_label(market, pick) }}</span><b>{{ '%.2f'|format(o) }}</b>
+    <span class="lbl">{{ pick_label(market, pick) }}</span><b>{{ '%.2f'|format(o) }}</b>
+    {%- if p is not none %}<small class="pp">%{{ (p*100)|round|int }}</small>{% endif -%}
   </button>
 {%- endmacro %}
 {% block content %}
 {% if not gun %}
-  <div class="card"><p>Henüz fikstür yok.{% if user.is_admin %} <a href="/admin/fikstur">Fikstürü ekle →</a>{% endif %}</p></div>
+  <div class="empty card"><p>Henüz fikstür yok.{% if user.is_admin %} <a href="/admin/fikstur">Fikstürü ekle →</a>{% endif %}</p></div>
 {% else %}
-<div class="daynav">
-  {% if prev_day %}<a class="btn" href="/maclar?gun={{ prev_day }}">‹</a>{% else %}<span class="btn ghost">‹</span>{% endif %}
-  <div><b>{{ gun }}. Hafta</b> <span class="muted">/ {{ total_days }}</span>
-    {% if rows %}<div class="muted small">{{ rows[0].m.kickoff|dt }}</div>{% endif %}</div>
-  {% if next_day %}<a class="btn" href="/maclar?gun={{ next_day }}">›</a>{% else %}<span class="btn ghost">›</span>{% endif %}
+
+<div class="daystrip" id="daystrip">
+  {% for d in day_strip %}
+  <a href="/maclar?gun={{ d.day }}" class="day {{ 'on' if d.day == gun }} {{ 'done' if d.done == d.total }} {{ 'live' if 0 < d.done < d.total }}">
+    <b>{{ d.day }}</b><span>{{ d.date.day }} {{ ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'][d.date.month-1] }}</span>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="dayhead">
+  <div>
+    <h1>{{ gun }}. Hafta</h1>
+    {% if rows %}<div class="muted small">{{ rows[0].m.kickoff|dt }}</div>{% endif %}
+  </div>
+  {% if next_close %}
+  <div class="countdown" data-until="{{ next_close.isoformat() }}" data-now="{{ now.isoformat() }}">
+    {{ icon('clock') }}<span><small>Bahis kapanışı</small><b class="cd">—</b></span>
+  </div>
+  {% elif rows and rows|selectattr('m.status','equalto','scheduled')|list %}
+  <div class="countdown closed">{{ icon('clock') }}<span><small>Bahisler</small><b>kapandı</b></span></div>
+  {% endif %}
 </div>
 
 {% for r in rows %}
-<div class="match card{{ ' mine' if user.team_id in (r.m.home_id, r.m.away_id) }}">
-  {% if user.team_id in (r.m.home_id, r.m.away_id) %}<div class="tag mine-tag">Senin maçın</div>{% endif %}
+{% set is_mine = user.team_id and user.team_id in (r.m.home_id, r.m.away_id) %}
+<article class="match card{{ ' mine' if is_mine }}{{ ' finished' if r.m.status == 'finished' }}">
+  {% if is_mine %}<div class="mine-tag">Senin maçın</div>{% endif %}
   <div class="mhead">
-    <div class="team"><span>{{ r.m.home.name }}</span><small class="muted">{{ r.ph|round|int }}</small></div>
-    <div class="score">
-      {% if r.m.status == 'finished' %}<b>{{ r.m.home_goals }} - {{ r.m.away_goals }}</b>
-      {% elif r.m.status == 'cancelled' %}<span class="tag">İptal</span>
-      {% else %}<span class="muted small">{{ r.m.kickoff.strftime('%H:%M') }}</span>{% endif %}
+    <div class="team">
+      {{ badge(r.m.home) }}
+      <div class="tname"><b>{{ r.m.home.name }}</b>{{ form_dots(form.get(r.m.home_id, [])) }}</div>
     </div>
-    <div class="team right"><span>{{ r.m.away.name }}</span><small class="muted">{{ r.pa|round|int }}</small></div>
+    <div class="score">
+      {% if r.m.status == 'finished' %}<b class="big">{{ r.m.home_goals }}<i>-</i>{{ r.m.away_goals }}</b><small>MS</small>
+      {% elif r.m.status == 'cancelled' %}<span class="tag">İptal</span>
+      {% else %}<b class="time">{{ r.m.kickoff.strftime('%H:%M') }}</b>{% if not r.open %}<small>kapandı</small>{% endif %}{% endif %}
+    </div>
+    <div class="team right">
+      {{ badge(r.m.away) }}
+      <div class="tname"><b>{{ r.m.away.name }}</b>{{ form_dots(form.get(r.m.away_id, [])) }}</div>
+    </div>
   </div>
-  <div class="probbar" title="Olasılıklar: ev {{ r.probs.p1|pct }}, beraberlik {{ r.probs.px|pct }}, deplasman {{ r.probs.p2|pct }}">
-    <i style="width:{{ (r.probs.p1*100)|round(1) }}%"></i><i style="width:{{ (r.probs.px*100)|round(1) }}%"></i><i style="width:{{ (r.probs.p2*100)|round(1) }}%"></i>
+
+  <div class="probs" title="Modelin olasılıkları">
+    <div class="probbar">
+      <i style="width:{{ (r.probs.p1*100)|round(1) }}%"></i><i style="width:{{ (r.probs.px*100)|round(1) }}%"></i><i style="width:{{ (r.probs.p2*100)|round(1) }}%"></i>
+    </div>
+    <div class="problbl"><span>%{{ (r.probs.p1*100)|round|int }}</span><span>%{{ (r.probs.px*100)|round|int }}</span><span>%{{ (r.probs.p2*100)|round|int }}</span></div>
   </div>
+
   {% if r.open %}
+    <div class="mk">Maç Sonucu</div>
     <div class="odds three">{{ ob(r,'1X2','1') }}{{ ob(r,'1X2','X') }}{{ ob(r,'1X2','2') }}</div>
-    <div class="odds two">{{ ob(r,'OU25','U') }}{{ ob(r,'OU25','O') }}</div>
-    <div class="odds two">{{ ob(r,'BTTS','Y') }}{{ ob(r,'BTTS','N') }}</div>
-    <details class="more"><summary>Diğer gol çizgileri · xG {{ '%.1f'|format(r.probs.lam_h) }} - {{ '%.1f'|format(r.probs.lam_a) }}</summary>
-      <div class="odds two">{{ ob(r,'OU15','U') }}{{ ob(r,'OU15','O') }}</div>
-      <div class="odds two">{{ ob(r,'OU35','U') }}{{ ob(r,'OU35','O') }}</div>
+    <div class="odds two-two">
+      <div><div class="mk">Alt / Üst 2.5</div><div class="odds two">{{ ob(r,'OU25','U') }}{{ ob(r,'OU25','O') }}</div></div>
+      <div><div class="mk">Karşılıklı Gol</div><div class="odds two">{{ ob(r,'BTTS','Y') }}{{ ob(r,'BTTS','N') }}</div></div>
+    </div>
+    <details class="more">
+      <summary><span>Diğer gol çizgileri</span><span class="muted">xG {{ '%.1f'|format(r.probs.lam_h) }} – {{ '%.1f'|format(r.probs.lam_a) }}</span></summary>
+      <div class="odds two-two">
+        <div><div class="mk">Alt / Üst 1.5</div><div class="odds two">{{ ob(r,'OU15','U') }}{{ ob(r,'OU15','O') }}</div></div>
+        <div><div class="mk">Alt / Üst 3.5</div><div class="odds two">{{ ob(r,'OU35','U') }}{{ ob(r,'OU35','O') }}</div></div>
+      </div>
     </details>
-    <div class="muted small">Bahis kapanışı: {{ r.closes|dt }}</div>
   {% elif r.m.status == 'scheduled' %}
-    <div class="muted small center">Bahis kapandı · sonuç bekleniyor</div>
+    <div class="note">Bahis kapandı · sonuç bekleniyor</div>
   {% endif %}
-</div>
+</article>
 {% endfor %}
+
+<div class="pager">
+  {% if prev_day %}<a class="btn" href="/maclar?gun={{ prev_day }}">‹ {{ prev_day }}. Hafta</a>{% else %}<span></span>{% endif %}
+  {% if next_day %}<a class="btn" href="/maclar?gun={{ next_day }}">{{ next_day }}. Hafta ›</a>{% endif %}
+</div>
 {% endif %}
 
+<div class="sheet-backdrop" id="slipBackdrop"></div>
 <form id="slip" class="slip hidden" method="post" action="/kupon">
   <input type="hidden" name="slip" id="slipData">
   <input type="hidden" name="back" value="/maclar?gun={{ gun }}">
-  <div class="sliphead" id="slipToggle">
-    <b>Kupon <span id="slipCount">0</span></b>
-    <span>Oran <b id="slipOdds">1.00</b></span>
-    <span class="muted small">▲</span>
-  </div>
+  <button type="button" class="sliphead" id="slipToggle" aria-expanded="false">
+    <span class="count"><b id="slipCount">0</b></span>
+    <span class="t">Kupon<small id="slipSub">Detay için dokun</small></span>
+    <span class="tot"><small>Toplam oran</small><b id="slipOdds">1.00</b></span>
+    <span class="chev">▴</span>
+  </button>
   <div class="slipbody">
     <ul id="slipList"></ul>
-    <div class="sliprow">
-      <label>Tutar <input type="number" name="stake" id="stake" min="{{ min_stake }}" max="{{ max_stake }}" step="1" value="{{ min_stake * 5 if min_stake * 5 <= max_stake else min_stake }}" inputmode="numeric" required></label>
-      <span>Kazanç <b id="slipWin">0</b></span>
+    <div class="stakebox">
+      <label for="stake">Tutar</label>
+      <div class="stakeinput">
+        <button type="button" class="step" data-step="-10" aria-label="Azalt">−</button>
+        <input type="number" name="stake" id="stake" min="{{ min_stake }}" max="{{ max_stake }}" step="1"
+          value="{{ [min_stake * 5, max_stake, balance]|min if balance >= min_stake else min_stake }}" inputmode="numeric" required>
+        <button type="button" class="step" data-step="10" aria-label="Artır">+</button>
+      </div>
+      <div class="chips">
+        <button type="button" data-add="10">+10</button><button type="button" data-add="50">+50</button>
+        <button type="button" data-add="100">+100</button><button type="button" data-max="1">Max</button>
+      </div>
     </div>
+    <div class="winrow"><span>Olası kazanç</span><b id="slipWin">0</b></div>
+    <div class="muted small" id="slipHint">Min {{ min_stake }} · Max {{ max_stake }} jeton · En fazla {{ max_selections }} maç · Bakiye {{ balance|money }}</div>
     <div class="sliprow">
-      <button type="button" class="btn" id="slipClear">Temizle</button>
-      <button class="btn primary">Kuponu oyna</button>
+      <button type="button" class="btn ghostbtn" id="slipClear">Temizle</button>
+      <button class="btn primary grow" id="slipSubmit">Kuponu oyna</button>
     </div>
-    <div class="muted small">Min {{ min_stake }} · Max {{ max_stake }} jeton · En fazla {{ max_selections }} maç</div>
   </div>
 </form>
 {% endblock %}
 {% block scripts %}
-<script>window.CLEAR_SLIP = {{ 'true' if clear_slip else 'false' }}; window.MAX_SEL = {{ max_selections }};</script>
-<script src="/static/slip.js?v=1"></script>
+<script>
+window.SLIP = { clear: {{ 'true' if clear_slip else 'false' }}, maxSel: {{ max_selections }}, minStake: {{ min_stake }}, maxStake: {{ max_stake }}, balance: {{ balance }} };
+</script>
+<script src="/static/slip.js?v=2"></script>
 {% endblock %}

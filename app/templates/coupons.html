@@ -1,49 +1,90 @@
 {% extends "base.html" %}
+{% from "_macros.html" import avatar with context %}
 {% set st_label = {'open': 'Açık', 'won': 'Kazandı', 'lost': 'Kaybetti', 'void': 'İade'} %}
+{% set st_icon = {'open': '•', 'won': '✓', 'lost': '✕', 'void': '↺'} %}
 {% block content %}
 {% if not mine %}
-<div class="subtabs"><a href="/siralama">Sıralama</a><a class="on" href="/kuponlar">Tüm kuponlar</a></div>
-<p class="muted small">Açık kuponlar, ilk maçları başlayınca görünür olur.</p>
+<div class="seg"><a href="/siralama">Sıralama</a><a class="on" href="/kuponlar">Tüm kuponlar</a></div>
+<p class="muted small">Açık kuponlar, ilk maçları başlayınca herkese görünür.</p>
 {% else %}
-<h1>{{ title }}</h1>
+<h1>Kuponlarım</h1>
+<div class="kpis">
+  <div class="kpi"><small>Bakiye</small><b>{{ balance|money }}</b></div>
+  <div class="kpi"><small>Açık kupon</small><b>{{ summary.open }}</b>{% if summary.open_stake %}<em>{{ summary.open_stake|money }} jeton</em>{% endif %}</div>
+  <div class="kpi"><small>Kazanan</small><b>{{ summary.won }}<span class="muted">/{{ summary.settled }}</span></b></div>
+  <div class="kpi"><small>Net kâr</small><b class="{{ 'pos' if summary.profit > 0 else ('neg' if summary.profit < 0 else '') }}">{{ '%+d'|format(summary.profit) }}</b></div>
+</div>
+{% endif %}
+
+{% if coupons %}
+<div class="seg filters" id="filters">
+  <button type="button" class="on" data-f="all">Tümü</button>
+  <button type="button" data-f="open">Açık</button>
+  <button type="button" data-f="won">Kazanan</button>
+  <button type="button" data-f="lost">Kaybeden</button>
+</div>
 {% endif %}
 
 {% for c in coupons %}
-<div class="card coupon {{ c.status }}">
+<article class="card coupon {{ c.status }}" data-status="{{ c.status }}">
   <div class="chead">
-    <span>{% if not mine %}<b>{{ c.user.name }}</b> · {% endif %}#{{ c.id }} <span class="muted small">{{ c.created_at|dt }}</span></span>
-    <span class="tag {{ c.status }}">{{ st_label[c.status] }}</span>
+    {% if not mine %}<span class="who">{{ avatar(c.user, 'sm') }}<b>{{ c.user.name }}</b></span>{% endif %}
+    <span class="cid">#{{ c.id }} · {{ c.created_at|dt }}</span>
+    <span class="tag {{ c.status }}">{{ st_icon[c.status] }} {{ st_label[c.status] }}</span>
   </div>
   <ul class="sels">
     {% for s in c.selections %}
     <li class="{{ s.status }}">
-      <div><div class="small muted">{{ s.match.home.name }} - {{ s.match.away.name }}
-        {% if s.match.status == 'finished' %}<b>({{ s.match.home_goals }}-{{ s.match.away_goals }})</b>{% endif %}</div>
+      <span class="si">{{ st_icon[s.status] }}</span>
+      <div class="sm"><small>{{ s.match.home.name }} – {{ s.match.away.name }}
+        {% if s.match.status == 'finished' %}<b>{{ s.match.home_goals }}-{{ s.match.away_goals }}</b>{% elif s.match.status == 'scheduled' %}· {{ s.match.kickoff|dt }}{% endif %}</small>
         <b>{{ pick_label(s.market, s.pick) }}</b></div>
-      <span>{{ '%.2f'|format(s.odds) }}</span>
+      <span class="o">{{ '%.2f'|format(s.odds) }}</span>
     </li>
     {% endfor %}
   </ul>
   <div class="cfoot">
-    <span>Tutar <b>{{ c.stake|money }}</b></span>
-    <span>Oran <b>{{ '%.2f'|format(c.total_odds) }}</b></span>
-    {% if c.status == 'open' %}<span>Olası <b>{{ (c.stake * c.total_odds)|money }}</b></span>
-    {% else %}<span>Ödeme <b>{{ c.payout|money }}</b></span>{% endif %}
+    <span><small>Tutar</small><b>{{ c.stake|money }}</b></span>
+    <span><small>Oran</small><b>{{ '%.2f'|format(c.total_odds) }}</b></span>
+    {% if c.status == 'open' %}<span class="r"><small>Olası kazanç</small><b>{{ (c.stake * c.total_odds)|money }}</b></span>
+    {% else %}<span class="r"><small>Ödeme</small><b class="{{ 'pos' if c.payout > 0 }}">{{ c.payout|money }}</b></span>{% endif %}
   </div>
-</div>
+</article>
 {% else %}
-<div class="card muted">Henüz kupon yok.</div>
+<div class="empty card">
+  <div class="big">🎟️</div>
+  <p>Henüz kupon yok.</p>
+  {% if mine %}<a class="btn primary" href="/maclar">Maçlara göz at</a>{% endif %}
+</div>
 {% endfor %}
+<div class="empty card hidden" id="noMatch"><p class="muted">Bu filtrede kupon yok.</p></div>
 
 {% if mine and txns %}
-<h2>Son jeton hareketleri</h2>
-<div class="card">
-<table class="tbl">
-  {% for t in txns %}
-  <tr><td class="small muted">{{ t.created_at|dt }}</td><td>{{ t.note or t.kind }}</td>
-    <td class="num {{ 'pos' if t.amount > 0 else 'neg' }}">{{ '%+d'|format(t.amount) }}</td></tr>
-  {% endfor %}
-</table>
-</div>
+<details class="card txns">
+  <summary><b>Jeton hareketleri</b> <span class="muted small">son {{ txns|length }}</span></summary>
+  <table class="tbl">
+    {% for t in txns %}
+    <tr><td class="small muted">{{ t.created_at|dt }}</td><td>{{ t.note or t.kind }}</td>
+      <td class="num {{ 'pos' if t.amount > 0 else 'neg' }}">{{ '%+d'|format(t.amount) }}</td></tr>
+    {% endfor %}
+  </table>
+</details>
 {% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var f = document.getElementById("filters"); if (!f) return;
+  f.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    f.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    var n = 0;
+    document.querySelectorAll(".coupon").forEach(function (c) {
+      var show = b.dataset.f === "all" || c.dataset.status === b.dataset.f;
+      c.classList.toggle("hidden", !show); if (show) n++;
+    });
+    document.getElementById("noMatch").classList.toggle("hidden", n > 0);
+  });
+})();
+</script>
 {% endblock %}

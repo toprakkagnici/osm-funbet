@@ -1,35 +1,57 @@
 {% extends "base.html" %}
+{% from "_macros.html" import badge, form_dots with context %}
 {% block content %}
-<h1>Puan durumu</h1>
-<div class="card scroll">
-<table class="tbl">
-  <thead><tr><th>#</th><th>Takım</th><th class="num">O</th><th class="num">G</th><th class="num">B</th><th class="num">M</th><th class="num">AV</th><th class="num">P</th><th>Form</th></tr></thead>
-  <tbody>
-  {% for r in table %}
-  <tr><td>{{ loop.index }}</td><td>{{ r.team.name }}</td><td class="num">{{ r.o }}</td><td class="num">{{ r.g }}</td><td class="num">{{ r.b }}</td><td class="num">{{ r.m }}</td>
-    <td class="num">{{ '%+d'|format(r.av) }}</td><td class="num"><b>{{ r.p }}</b></td>
-    <td class="form">{% for f in r.form %}<i class="f{{ f }}">{{ f }}</i>{% endfor %}</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+<div class="seg" id="ltabs">
+  <button type="button" class="on" data-t="table">Puan durumu</button>
+  <button type="button" data-t="power">Güç sıralaması</button>
 </div>
 
-<h2>Güç sıralaması</h2>
-<div class="card scroll">
-<table class="tbl">
-  <thead><tr><th>#</th><th>Takım</th><th class="num">Kadro</th><th class="num">Kadro p.</th><th class="num">Form p.</th><th class="num">Güç</th></tr></thead>
-  <tbody>
-  {% for r in power %}
-  <tr><td>{{ loop.index }}</td><td>{{ teams[r.team_id].name }}</td>
-    <td class="num small">{{ '%.1f'|format(teams[r.team_id].squad_value) }}M</td>
-    <td class="num">{{ r.value_rating|round|int }}</td>
-    <td class="num {{ 'pos' if r.form > 0 else ('neg' if r.form < 0 else '') }}">{{ '%+d'|format(r.form|round|int) }}</td>
-    <td class="num"><b>{{ r.total|round|int }}</b></td></tr>
-  {% endfor %}
-  </tbody>
-</table>
-</div>
-<p class="muted small">Lig gol ortalaması (model): takım başı {{ '%.2f'|format(mu) }}, maç başı {{ '%.2f'|format(mu*2) }}.
-{% if bt.n %} Modelin geçmiş {{ bt.n }} maçtaki isabeti: %{{ (bt.hit_rate*100)|round|int }} (favori kazandı), Brier {{ '%.3f'|format(bt.brier) }}.{% endif %}
-<a href="/nasil">Nasıl hesaplanıyor?</a></p>
+<section id="t-table" class="card flush">
+  <table class="tbl league">
+    <thead><tr><th class="num">#</th><th>Takım</th><th class="num">O</th><th class="num hide-xs">G</th><th class="num hide-xs">B</th><th class="num hide-xs">M</th><th class="num">AV</th><th class="num">P</th><th class="hide-xs">Form</th></tr></thead>
+    <tbody>
+    {% for r in table %}
+    <tr class="{{ 'me' if r.team.id == user.team_id }}">
+      <td class="num rk">{{ loop.index }}</td>
+      <td><span class="tcell">{{ badge(r.team, 'sm') }}<span>{{ r.team.name }}</span></span></td>
+      <td class="num">{{ r.o }}</td><td class="num hide-xs">{{ r.g }}</td><td class="num hide-xs">{{ r.b }}</td><td class="num hide-xs">{{ r.m }}</td>
+      <td class="num">{{ '%+d'|format(r.av) }}</td><td class="num"><b>{{ r.p }}</b></td>
+      <td class="hide-xs">{{ form_dots(r.form) }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section id="t-power" class="card flush hidden">
+  <table class="tbl league">
+    <thead><tr><th class="num">#</th><th>Takım</th><th class="num">Kadro</th><th class="num">Form p.</th><th class="num">Güç</th></tr></thead>
+    <tbody>
+    {% set maxp = power[0].total if power else 1 %}{% set minp = power[-1].total if power else 0 %}
+    {% for r in power %}
+    {% set t = teams[r.team_id] %}
+    <tr class="{{ 'me' if t.id == user.team_id }}">
+      <td class="num rk">{{ loop.index }}</td>
+      <td><span class="tcell">{{ badge(t, 'sm') }}<span>{{ t.name }}<span class="pbar"><i style="width:{{ (8 + 92 * (r.total - minp) / ((maxp - minp) or 1))|round|int }}%"></i></span></span></span></td>
+      <td class="num small">{{ '%g'|format(t.squad_value) }}M</td>
+      <td class="num {{ 'pos' if r.form > 0.5 else ('neg' if r.form < -0.5 else 'muted') }}">{{ '%+d'|format(r.form|round|int) }}</td>
+      <td class="num"><b>{{ r.total|round|int }}</b></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<p class="muted small">Lig ortalaması maç başı {{ '%.2f'|format(mu*2) }} gol.
+{% if bt.n %} Model {{ bt.n }} maçın %{{ (bt.hit_rate*100)|round|int }}'inde favoriyi doğru bildi.{% endif %}
+<a href="/nasil">Güç nasıl hesaplanıyor?</a></p>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById("ltabs").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  this.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+  ["table", "power"].forEach(function (t) { document.getElementById("t-" + t).classList.toggle("hidden", t !== b.dataset.t); });
+});
+</script>
 {% endblock %}

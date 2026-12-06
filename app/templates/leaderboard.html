@@ -1,21 +1,39 @@
 {% extends "base.html" %}
+{% from "_macros.html" import avatar with context %}
 {% block content %}
-<div class="subtabs"><a class="on" href="/siralama">Sıralama</a><a href="/kuponlar">Tüm kuponlar</a></div>
-<div class="card">
-<table class="tbl">
-  <thead><tr><th>#</th><th>Oyuncu</th><th class="num">Varlık</th><th class="num">K/O</th><th class="num">ROI</th></tr></thead>
-  <tbody>
-  {% for r in stats %}
-  <tr class="{{ 'me' if r.user.id == user.id }}">
-    <td>{{ loop.index }}</td>
-    <td>{{ r.user.name }}<div class="small muted">{% if r.user.team %}{{ r.user.team.name }}{% endif %}{% if r.best %}{{ ' · ' if r.user.team }}En iyi: {{ r.best|money }}{% endif %}</div></td>
-    <td class="num"><b>{{ (r.balance + r.open_stake)|money }}</b>{% if r.open_stake %}<div class="small muted">{{ r.open_stake|money }} açıkta</div>{% endif %}</td>
-    <td class="num">{{ r.won }}/{{ r.settled }}</td>
-    <td class="num {{ 'pos' if r.roi > 0 else ('neg' if r.roi < 0 else '') }}">{{ '%+.0f'|format(r.roi * 100) }}%</td>
-  </tr>
+<div class="seg"><a class="on" href="/siralama">Sıralama</a><a href="/kuponlar">Tüm kuponlar</a></div>
+
+{% set top = stats[:3] %}
+{% if top|length >= 2 %}
+<div class="podium">
+  {% for i in [1, 0, 2] if i < top|length %}
+  {% set r = top[i] %}
+  <div class="pod p{{ i + 1 }}{{ ' me' if r.user.id == user.id }}">
+    {{ avatar(r.user, 'lg') }}
+    <b class="pn">{{ r.user.name }}</b>
+    <small class="muted">{{ r.user.team.name if r.user.team else '' }}</small>
+    <div class="pv">{{ (r.balance + r.open_stake)|money }}</div>
+    <div class="step">{{ i + 1 }}</div>
+  </div>
   {% endfor %}
-  </tbody>
-</table>
 </div>
-<p class="muted small">Varlık = bakiye + açık kuponlara yatırılan jeton. K/O = kazanan / sonuçlanan kupon.</p>
+{% endif %}
+
+<div class="card list">
+  {% for r in stats %}
+  <div class="lrow{{ ' me' if r.user.id == user.id }}">
+    <span class="rk">{{ loop.index }}</span>
+    {{ avatar(r.user) }}
+    <div class="ln">
+      <b>{{ r.user.name }}{% if r.user.id == user.id %} <em class="you">sen</em>{% endif %}</b>
+      <small class="muted">{% if r.user.team %}{{ r.user.team.name }} · {% endif %}{{ r.won }}/{{ r.settled }} kupon{% if r.best %} · en iyi {{ r.best|money }}{% endif %}</small>
+    </div>
+    <div class="lv">
+      <b>{{ (r.balance + r.open_stake)|money }}</b>
+      <small class="{{ 'pos' if r.roi > 0 else ('neg' if r.roi < 0 else 'muted') }}">ROI {{ '%+.0f'|format(r.roi * 100) }}%</small>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<p class="muted small">Varlık = bakiye + açık kuponlardaki jeton. ROI = sonuçlanan kuponlardaki net kâr / yatırılan.</p>
 {% endblock %}
