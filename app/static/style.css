@@ -125,7 +125,9 @@ label { display: block; }
 .day b { font-size: 1.05rem; color: var(--text); }
 .day span { font-size: .68rem; }
 .day.done { opacity: .55; }
-.day.live { border-color: var(--gold); }
+.day.active { border-color: var(--gold); }
+.day.locked { opacity: .45; }
+.day.locked span::before { content: "🔒 "; font-size: .55rem; }
 .day.on { background: var(--acc2); border-color: var(--acc2); color: #dcfce7; opacity: 1; }
 .day.on b { color: #fff; }
 
@@ -303,3 +305,5 @@ label { display: block; }
 .hero img { border-radius: 18px; box-shadow: 0 8px 30px #16a34a44; }
 .hero h1 { font-size: 1.6rem; margin: .5rem 0 .1rem; }
 .hero p { margin: 0 auto; max-width: 300px; font-size: .9rem; }
+.lockinfo { border-color: #475569; background: var(--card2); }
+.lockinfo p { margin: .3rem 0 .6rem; }

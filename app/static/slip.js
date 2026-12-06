@@ -35,6 +35,8 @@
   var items = [];
   try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { items = []; }
   if (cfg.clear) items = [];
+  // Sadece aktif haftanın seçimleri geçerli: eski haftalardan kalanları at
+  items = items.filter(function (it) { return !cfg.activeDay || !it.day || it.day === cfg.activeDay; });
 
   var buttons = Array.prototype.slice.call(document.querySelectorAll(".odd"));
   var fmt = function (n) { return Math.floor(n).toLocaleString("tr-TR"); };
@@ -105,7 +107,7 @@
       if (idx >= 0) items.splice(idx, 1);
       if (!same) {
         if (items.length >= (cfg.maxSel || 99)) { alert("Kupona en fazla " + cfg.maxSel + " maç eklenebilir."); render(); return; }
-        items.push({ match_id: mid, market: b.dataset.market, pick: b.dataset.pick, odds: parseFloat(b.dataset.odds), label: b.dataset.label, match: b.dataset.match });
+        items.push({ match_id: mid, market: b.dataset.market, pick: b.dataset.pick, odds: parseFloat(b.dataset.odds), label: b.dataset.label, match: b.dataset.match, day: parseInt(b.dataset.day, 10) });
         bump();
       }
       if (navigator.vibrate) navigator.vibrate(10);

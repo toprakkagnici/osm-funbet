@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from . import engine as eng
 from . import settings_store as st
 from .config import now_local
-from .league import is_open_for_betting, load_state
+from .league import active_matchday, is_open_for_betting, load_state
 from .models import Coupon, Match, Selection, Txn, User
 
 
@@ -88,6 +88,7 @@ def place_coupon(db: Session, user: User, items: list[SlipItem], stake: int, now
 
     lock = st.get_int(db, "lock_minutes")
     own_ok = st.get_int(db, "own_match_bets") == 1
+    active = active_matchday(db)
     state = load_state(db)
     changed = []
     selections = []
@@ -98,6 +99,10 @@ def place_coupon(db: Session, user: User, items: list[SlipItem], stake: int, now
         m = db.get(Match, it.match_id)
         if not m:
             raise BetError("Maç bulunamadı.")
+        if m.status == "scheduled" and active is not None and m.matchday > active:
+            raise BetError(
+                f"{m.matchday}. hafta henüz bahise açılmadı. {active}. haftanın sonuçları girilince oranlar açıklanacak."
+            )
         if not is_open_for_betting(m, lock, now):
             raise BetError(f"{m.home.name} - {m.away.name} maçı bahise kapandı.")
         if not own_ok and user.team_id in (m.home_id, m.away_id):
@@ -108,6 +113,8 @@ def place_coupon(db: Session, user: User, items: list[SlipItem], stake: int, now
         selections.append(Selection(match_id=m.id, market=it.market, pick=it.pick, odds=odds))
         total *= odds
 
+    if len({db.get(Match, it.match_id).matchday for it in items}) > 1:
+        raise BetError("Kupondaki maçların hepsi aynı haftadan olmalı.")
     if changed:
         raise BetError("Oranlar güncellendi, sayfayı yenileyip kuponu kontrol et: " + "; ".join(changed))
     total = round(total, 2)

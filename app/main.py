@@ -22,6 +22,7 @@ from .auth import hash_password, verify_password
 from .config import ADMIN_PASSWORD, ADMIN_USERNAME, REGISTER_CODE, SECRET_KEY, now_local
 from .league import (
     betting_closes_at,
+    active_matchday,
     default_matchday,
     is_open_for_betting,
     load_state,
@@ -283,14 +284,19 @@ def matches_page(request: Request, gun: int | None = None, db: Session = Depends
     state = load_state(db)
     lock = st.get_int(db, "lock_minutes")
     now = now_local()
+    active = active_matchday(db)
     rows = []
     for m in matches:
-        open_ = is_open_for_betting(m, lock, now)
+        future = m.status == "scheduled" and active is not None and m.matchday > active
+        open_ = not future and is_open_for_betting(m, lock, now)
         probs = state.probs(m)
         rows.append(
             {
                 "m": m,
                 "open": open_,
+                "future": future,
+                # Olasılıklar sadece bahse açık / sonucu beklenen aktif hafta maçlarında gösterilir
+                "show_probs": m.status == "scheduled" and not future,
                 "closes": betting_closes_at(m, lock),
                 "odds": eng.market_odds(probs, state.params) if open_ else None,
                 "probs": probs,
@@ -311,6 +317,7 @@ def matches_page(request: Request, gun: int | None = None, db: Session = Depends
         day_strip=_day_strip(db),
         form=form,
         next_close=min(open_closes) if open_closes else None,
+        active_day=active,
         prev_day=days[idx - 1] if idx > 0 else None,
         next_day=days[idx + 1] if 0 <= idx < len(days) - 1 else None,
         total_days=len(days),

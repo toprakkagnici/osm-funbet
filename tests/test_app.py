@@ -113,7 +113,7 @@ def test_cancelled_match_refunds():
     with SessionLocal() as db:
         u = betting.create_user(db, "veli", "x")
         db.commit()
-        m = db.query(Match).filter(Match.status == "scheduled", Match.kickoff > now_local()).first()
+        m = db.query(Match).filter(Match.status == "scheduled", Match.kickoff > now_local()).order_by(Match.matchday, Match.id).first()
         state = betting.load_state(db)
         o = state.odds(m)["1X2"]["X"]
         c = betting.place_coupon(db, u, [betting.SlipItem(m.id, "1X2", "X", o)], 100)
@@ -191,10 +191,16 @@ def test_register_and_claim_team():
         st.set_value(db, "own_match_bets", "0")
         db.commit()
         u = db.query(User).filter(User.username == "mehmet").one()
-        m = db.query(Match).filter(
-            Match.status == "scheduled", Match.kickoff > now_local(),
-            (Match.home_id == tid) | (Match.away_id == tid),
-        ).first()
+        owned = {tid for (tid,) in db.query(User.team_id).filter(User.team_id.isnot(None), User.id != u.id)}
+        m = next(
+            m for m in db.query(Match).filter(
+                Match.status == "scheduled", Match.kickoff > now_local(),
+                Match.matchday == betting.active_matchday(db),
+            ).order_by(Match.id)
+            if m.home_id not in owned
+        )
+        u.team_id = m.home_id
+        db.commit()
         o = betting.load_state(db).odds(m)["1X2"]["1"]
         with pytest.raises(betting.BetError, match="Kendi takımının"):
             betting.place_coupon(db, u, [betting.SlipItem(m.id, "1X2", "1", o)], 50)
@@ -225,3 +231,40 @@ def test_kickoff_migration_runs_once():
         m = db.query(Match).filter(Match.status == "scheduled").first()
         assert (m.kickoff.hour, m.kickoff.minute) == (21, 45)
         assert run_migrations(db) == []
+
+
+def test_only_active_matchday_is_open():
+    """Önceki haftanın sonuçları girilmeden sonraki haftanın oranları görünmez, bahis alınmaz."""
+    from app.models import User
+    with SessionLocal() as db:
+        active = betting.active_matchday(db)
+        nxt = db.query(Match).filter(Match.matchday == active + 1).first()
+        cur = db.query(Match).filter(Match.matchday == active, Match.status == "scheduled", Match.kickoff > now_local()).first()
+        u = db.query(User).filter(User.username == "veli").one()
+        state = betting.load_state(db)
+        with pytest.raises(betting.BetError, match="henüz bahise açılmadı"):
+            betting.place_coupon(db, u, [betting.SlipItem(nxt.id, "1X2", "1", state.odds(nxt)["1X2"]["1"])], 50)
+        # aynı kuponda iki hafta karışamaz
+        with pytest.raises(betting.BetError):
+            betting.place_coupon(db, u, [
+                betting.SlipItem(cur.id, "1X2", "1", state.odds(cur)["1X2"]["1"]),
+                betting.SlipItem(nxt.id, "1X2", "1", state.odds(nxt)["1X2"]["1"]),
+            ], 50)
+        nxt_day = nxt.matchday
+    with TestClient(app) as c:
+        login(c, "mehmet", "mehmet1")
+        page = c.get(f"/maclar?gun={nxt_day}").text
+        assert 'class="odd"' not in page and "henüz açıklanmadı" in page
+        assert 'class="probs"' not in page
+        assert 'class="odd"' in c.get("/maclar").text  # varsayılan = aktif hafta
+
+    # aktif haftanın tüm maçları sonuçlanınca sonraki hafta açılır
+    with SessionLocal() as db:
+        for m in db.query(Match).filter(Match.matchday == active, Match.status == "scheduled").all():
+            m.status, m.home_goals, m.away_goals = "finished", 1, 0
+        db.commit()
+        assert betting.active_matchday(db) == active + 1
+        nxt = db.get(Match, nxt.id)
+        o = betting.load_state(db).odds(nxt)["1X2"]["1"]
+        c2 = betting.place_coupon(db, u, [betting.SlipItem(nxt.id, "1X2", "1", o)], 50)
+        assert c2.id

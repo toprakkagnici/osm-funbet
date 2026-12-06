@@ -4,7 +4,7 @@
   {%- set o = r.odds[market][pick] -%}
   <button type="button" class="odd" data-mid="{{ r.m.id }}" data-market="{{ market }}" data-pick="{{ pick }}"
     data-odds="{{ '%.2f'|format(o) }}" data-label="{{ pick_label(market, pick) }}"
-    data-match="{{ r.m.home.name }} - {{ r.m.away.name }}">
+    data-match="{{ r.m.home.name }} - {{ r.m.away.name }}" data-day="{{ r.m.matchday }}">
     <span class="lbl">{{ pick_label(market, pick) }}</span><b>{{ '%.2f'|format(o) }}</b>
     {%- if p is not none %}<small class="pp">%{{ (p*100)|round|int }}</small>{% endif -%}
   </button>
@@ -16,7 +16,7 @@
 
 <div class="daystrip" id="daystrip">
   {% for d in day_strip %}
-  <a href="/maclar?gun={{ d.day }}" class="day {{ 'on' if d.day == gun }} {{ 'done' if d.done == d.total }} {{ 'live' if 0 < d.done < d.total }}">
+  <a href="/maclar?gun={{ d.day }}" class="day {{ 'on' if d.day == gun }} {{ 'done' if d.done == d.total }} {{ 'active' if d.day == active_day }} {{ 'locked' if active_day and d.day > active_day }}">
     <b>{{ d.day }}</b><span>{{ d.date.day }} {{ ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'][d.date.month-1] }}</span>
   </a>
   {% endfor %}
@@ -31,11 +31,20 @@
   <div class="countdown" data-until="{{ next_close.isoformat() }}" data-now="{{ now.isoformat() }}">
     {{ icon('clock') }}<span><small>Bahis kapanışı</small><b class="cd">—</b></span>
   </div>
+  {% elif active_day and gun > active_day %}
+  <div class="countdown closed">{{ icon('clock') }}<span><small>Oranlar</small><b>{{ gun - 1 }}. hafta bitince</b></span></div>
   {% elif rows and rows|selectattr('m.status','equalto','scheduled')|list %}
   <div class="countdown closed">{{ icon('clock') }}<span><small>Bahisler</small><b>kapandı</b></span></div>
   {% endif %}
 </div>
 
+{% if active_day and gun > active_day %}
+<div class="lockinfo card">
+  <b>🔒 Bu haftanın oranları henüz açıklanmadı.</b>
+  <p class="muted small">Bahise her seferinde tek hafta açık. {{ active_day }}. haftanın tüm sonuçları girildiğinde güç puanları güncellenir ve sıradaki haftanın oranları açılır.</p>
+  <a class="btn small" href="/maclar?gun={{ active_day }}">{{ active_day }}. haftaya git</a>
+</div>
+{% endif %}
 {% for r in rows %}
 {% set is_mine = user.team_id and user.team_id in (r.m.home_id, r.m.away_id) %}
 <article class="match card{{ ' mine' if is_mine }}{{ ' finished' if r.m.status == 'finished' }}">
@@ -48,7 +57,7 @@
     <div class="score">
       {% if r.m.status == 'finished' %}<b class="big">{{ r.m.home_goals }}<i>-</i>{{ r.m.away_goals }}</b><small>MS</small>
       {% elif r.m.status == 'cancelled' %}<span class="tag">İptal</span>
-      {% else %}<b class="time">{{ r.m.kickoff.strftime('%H:%M') }}</b>{% if not r.open %}<small>kapandı</small>{% endif %}{% endif %}
+      {% else %}<b class="time">{{ r.m.kickoff.strftime('%H:%M') }}</b>{% if r.future %}<small>🔒</small>{% elif not r.open %}<small>kapandı</small>{% endif %}{% endif %}
     </div>
     <div class="team right">
       {{ badge(r.m.away) }}
@@ -56,12 +65,14 @@
     </div>
   </div>
 
+  {% if r.show_probs %}
   <div class="probs" title="Modelin olasılıkları">
     <div class="probbar">
       <i style="width:{{ (r.probs.p1*100)|round(1) }}%"></i><i style="width:{{ (r.probs.px*100)|round(1) }}%"></i><i style="width:{{ (r.probs.p2*100)|round(1) }}%"></i>
     </div>
     <div class="problbl"><span>%{{ (r.probs.p1*100)|round|int }}</span><span>%{{ (r.probs.px*100)|round|int }}</span><span>%{{ (r.probs.p2*100)|round|int }}</span></div>
   </div>
+  {% endif %}
 
   {% if r.open %}
     <div class="mk">Maç Sonucu</div>
@@ -77,6 +88,8 @@
         <div><div class="mk">Alt / Üst 3.5</div><div class="odds two">{{ ob(r,'OU35','U') }}{{ ob(r,'OU35','O') }}</div></div>
       </div>
     </details>
+  {% elif r.future %}
+    <div class="note">🔒 Oranlar {{ active_day }}. hafta bitince açıklanacak</div>
   {% elif r.m.status == 'scheduled' %}
     <div class="note">Bahis kapandı · sonuç bekleniyor</div>
   {% endif %}
@@ -125,7 +138,7 @@
 {% endblock %}
 {% block scripts %}
 <script>
-window.SLIP = { clear: {{ 'true' if clear_slip else 'false' }}, maxSel: {{ max_selections }}, minStake: {{ min_stake }}, maxStake: {{ max_stake }}, balance: {{ balance }} };
+window.SLIP = { activeDay: {{ active_day or 0 }}, clear: {{ 'true' if clear_slip else 'false' }}, maxSel: {{ max_selections }}, minStake: {{ min_stake }}, maxStake: {{ max_stake }}, balance: {{ balance }} };
 </script>
-<script src="/static/slip.js?v=2"></script>
+<script src="/static/slip.js?v=3"></script>
 {% endblock %}

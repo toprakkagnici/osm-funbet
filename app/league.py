@@ -62,16 +62,21 @@ def matchdays(db: Session) -> list[int]:
     return [r[0] for r in db.query(Match.matchday).distinct().order_by(Match.matchday).all()]
 
 
+def active_matchday(db: Session) -> int | None:
+    """Bahse açık tek hafta: sonucu girilmemiş maçı olan en erken hafta.
+
+    Bir haftanın tüm sonuçları girilmeden (ya da maçları iptal edilmeden)
+    sonraki haftanın oranları açıklanmaz ve bahis alınmaz.
+    """
+    row = db.query(Match.matchday).filter(Match.status == "scheduled").order_by(Match.matchday).first()
+    return row[0] if row else None
+
+
 def default_matchday(db: Session) -> int | None:
-    """İlk oynanmamış maçın haftası; hepsi bittiyse sonuncu."""
-    m = (
-        db.query(Match)
-        .filter(Match.status == "scheduled", Match.kickoff > now_local())
-        .order_by(Match.kickoff)
-        .first()
-    )
-    if m:
-        return m.matchday
+    """Aktif hafta; tüm sezon bittiyse son hafta."""
+    active = active_matchday(db)
+    if active is not None:
+        return active
     days = matchdays(db)
     return days[-1] if days else None
 
