@@ -11,12 +11,20 @@
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icon-180.png">
 <title>{% block title %}OSM FunBet{% endblock %}</title>
-<link rel="stylesheet" href="/static/style.css?v=4">
+<link rel="stylesheet" href="/static/style.css?v=5">
 </head>
 <body class="{{ 'authed' if user else 'guest' }}">
 <header class="top">
   <a class="brand" href="/"><span class="logo">⚽</span> FunBet</a>
   {% if user %}
+  {% set p = request.url.path %}
+  <nav class="topnav">
+    <a href="/maclar" class="{{ 'on' if p.startswith('/maclar') }}">Maçlar</a>
+    <a href="/kuponlarim" class="{{ 'on' if p.startswith('/kuponlarim') }}">Kuponlarım{% if open_coupons %} <em class="pill">{{ open_coupons }}</em>{% endif %}</a>
+    <a href="/siralama" class="{{ 'on' if p.startswith('/siralama') or p == '/kuponlar' }}">Sıralama</a>
+    <a href="/lig" class="{{ 'on' if p.startswith('/lig') }}">Lig</a>
+    {% if user.is_admin %}<a href="/admin" class="{{ 'on' if p.startswith('/admin') }}">Admin</a>{% endif %}
+  </nav>
   <a class="bal" href="/kuponlarim" title="Bakiye">
     <span class="coin"></span><b data-balance="{{ balance }}">{{ balance|money }}</b>
   </a>
@@ -27,7 +35,7 @@
   {% for kind, msg in flashes %}<div class="toast {{ kind }}" role="status">{{ msg }}<button type="button" aria-label="Kapat">×</button></div>{% endfor %}
 </div>
 
-<main>
+<main class="{% block mainclass %}{% endblock %}">
   {% block content %}{% endblock %}
   {% if user %}
   <footer class="foot">

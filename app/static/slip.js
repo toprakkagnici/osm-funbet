@@ -24,6 +24,31 @@
     tick();
   });
 
+  // ---- Market seçici (mobilde tek market, masaüstünde 1X2 + seçilen gol çizgisi + KG)
+  var chips = document.getElementById("mkchips");
+  var evlist = document.getElementById("evlist");
+  if (chips && evlist) {
+    var saved = localStorage.getItem("funbet-mk");
+    var pick = function (mk) {
+      evlist.dataset.mk = mk;
+      chips.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.mk === mk); });
+      localStorage.setItem("funbet-mk", mk);
+    };
+    if (saved && chips.querySelector('[data-mk="' + saved + '"]')) pick(saved);
+    chips.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) pick(b.dataset.mk); });
+  }
+
+  // ---- Maç detayı aç/kapa
+  document.querySelectorAll(".ev-more[aria-expanded]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var d = b.closest(".ev").querySelector(".ev-detail");
+      var open = d.hidden;
+      d.hidden = !open;
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+      b.textContent = open ? "−" : "+";
+    });
+  });
+
   // ---- Kupon
   var KEY = "funbet-slip";
   var cfg = window.SLIP || {};
@@ -89,7 +114,7 @@
       list.appendChild(li);
     });
     $("slipData").value = JSON.stringify(items.map(function (it) { return { match_id: it.match_id, market: it.market, pick: it.pick, odds: it.odds }; }));
-    form.classList.toggle("hidden", items.length === 0);
+    form.classList.toggle("empty", items.length === 0);
     document.body.classList.toggle("has-slip", items.length > 0);
     if (items.length === 0) setOpen(false);
     validate(total);
